@@ -394,8 +394,8 @@ jobs:
           files: out/*
           generate_release_notes: true
           body_path: notes.md
-      # Public repo with the installers (the "Apps" page in Kinovna downloads from there; this repo is
-      # private). Secret RELEASES_TOKEN = fine-grained token with Contents: write on kinovna-releases.
+      # Repo with the installers only (the "Apps" page in Kinovna and the desktop updater download
+      # from there). Secret RELEASES_TOKEN = fine-grained token with Contents: write on kinovna-releases.
       - name: Public release (Kinovna/kinovna-releases)
         if: env.RELEASES_TOKEN != ''
         uses: softprops/action-gh-release@v2
