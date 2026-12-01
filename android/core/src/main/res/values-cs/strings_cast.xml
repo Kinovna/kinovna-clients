@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast">Přehrát na zařízení</string>
+    <string name="cast_playing_on">Přehrává se na %1$s</string>
+    <string name="cast_loading">Posílá se na %1$s…</string>
+    <string name="cast_error">Chromecast titul nedokázal přehrát</string>
+    <string name="cast_stop">Přehrát v telefonu</string>
+</resources>

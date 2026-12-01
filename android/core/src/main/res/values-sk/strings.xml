@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_title">Pripojenie k serveru</string>
+    <string name="server_subtitle">Zadajte adresu svojho servera Kinovna.</string>
+    <string name="server_address">Adresa servera</string>
+    <string name="server_address_hint">napr. 192.168.1.10:8096</string>
+    <string name="server_connect">Pripojiť</string>
+    <string name="server_checking">Pripájam…</string>
+    <string name="server_invalid_address">Toto nie je platná adresa.</string>
+    <string name="server_not_kinovna">Na adrese odpovedal server, ale nie je to Kinovna.</string>
+    <string name="server_needs_setup">Server ešte nie je nastavený, dokončite nastavenie na webe.</string>
+    <string name="server_change">Zmeniť server</string>
+
+    <string name="login_title">Prihlásenie</string>
+    <string name="login_username">Používateľské meno</string>
+    <string name="login_password">Heslo</string>
+    <string name="login_submit">Prihlásiť sa</string>
+    <string name="login_show_password">Zobraziť heslo</string>
+    <string name="login_hide_password">Skryť heslo</string>
+
+    <string name="pair_title">Prihlásenie do Kinovny</string>
+    <string name="pair_instructions">Na webe alebo v telefóne otvorte &lt;b&gt;Spárovať TV&lt;/b&gt; a zadajte kód:</string>
+    <string name="pair_scan">Alebo kód naskenujte telefónom</string>
+    <string name="pair_waiting">Čakám na schválenie…</string>
+    <string name="pair_expires_in">Kód vyprší o %1$s</string>
+    <string name="pair_expired">Platnosť kódu vypršala.</string>
+    <string name="pair_new_code">Získať nový kód</string>
+    <string name="pair_approve_title">Spárovať TV</string>
+    <string name="pair_approve_text">Zadajte kód, ktorý vidíte na televízore.</string>
+    <string name="pair_approve_code">Kód z televízora</string>
+    <string name="pair_approve_submit">Spárovať</string>
+    <string name="pair_approve_done">Televízor je spárovaný, o chvíľu sa prihlási.</string>
+    <string name="pair_code_invalid">Kód je neplatný alebo už vypršal.</string>
+    <string name="pair_code_used">Tento kód už bol použitý. Ak sa televízor neprihlásil, zobrazte na ňom nový kód.</string>
+    <string name="pair_forbidden">Váš účet nemá oprávnenie párovať televízory. Požiadajte správcu.</string>
+
+    <string name="offline_title">Server nie je dostupný</string>
+    <string name="offline_text">Kinovna na adrese %1$s neodpovedá. Skontrolujte pripojenie alebo to skúste neskôr.</string>
+    <string name="action_retry">Opakovať</string>
+    <string name="action_cancel">Zrušiť</string>
+    <string name="action_close">Zavrieť</string>
+    <string name="action_back">Späť</string>
+
+    <string name="profile_title">Profil</string>
+    <string name="profile_role">Rola</string>
+    <string name="profile_server">Server</string>
+    <string name="profile_language">Jazyk</string>
+    <string name="profile_version">Verzia aplikácie</string>
+    <string name="profile_logout">Odhlásiť sa</string>
+    <string name="profile_logout_confirm">Naozaj sa chcete na tomto zariadení odhlásiť?</string>
+    <string name="profile_open_admin">Otvoriť správu na webe</string>
+    <string name="language_system">Jazyk systému</string>
+
+    <string name="home_welcome">Vitajte, %1$s</string>
+    <string name="home_coming">Prehliadanie knižnice príde v ďalšej fáze.</string>
+
+    <string name="error_generic">Niečo sa nepodarilo. Skúste to prosím znova.</string>
+    <string name="error_unreachable">Server nie je dostupný.</string>
+    <string name="error_unavailable">Server je zaneprázdnený. Skúste to prosím neskôr.</string>
+    <string name="error_invalid_credentials">Nesprávne meno alebo heslo.</string>
+    <string name="error_account_disabled">Tento účet je zablokovaný.</string>
+    <string name="error_forbidden">Na túto akciu nemáte oprávnenie.</string>
+    <string name="error_not_found">Nenájdené.</string>
+    <string name="error_code_expired">Platnosť kódu vypršala.</string>
+    <string name="error_conflict">Akcia je v rozpore s aktuálnym stavom. Obnovte stránku a skúste to znova.</string>
+    <string name="error_validation">Niektoré zadané hodnoty nie sú platné.</string>
+    <string name="signed_out_token_reused">Z bezpečnostných dôvodov ste boli odhlásení. Prihláste sa prosím znova.</string>
+    <string name="signed_out_expired">Prihlásenie vypršalo. Prihláste sa prosím znova.</string>
+    <string name="nav_home">Domov</string>
+    <string name="nav_profile">Profil</string>
+    <string name="profile_pair_tv">Spárovať TV</string>
+    <string name="profile_signed_in_as">Prihlásený(á) ako</string>
+    <string name="update_available">Je dostupná nová verzia %1$s (máte %2$s).</string>
+    <string name="update_download">Stiahnuť</string>
+    <string name="update_later">Neskôr</string>
+    <string name="update_profile">Nová verzia %1$s – stiahnuť</string>
+    <string name="update_tv_hint">Nainštalujte ju rovnako ako túto (Downloader, stránka Aplikácie na webe Kinovny).</string>
+</resources>

@@ -1,0 +1,33 @@
+# Apple clients (clients/apple): on change, verifies KinovnaKit (tests) and builds unsigned IPAs
+# for iPhone/iPad and Apple TV (artifacts on the run, install via AltStore / Sideloadly).
+# Releases together with the other clients are done by the Clients workflow (tag v*).
+name: Apple
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apple/**'
+      - '.github/workflows/apple.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: iOS and tvOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clients
+      - name: KinovnaKit tests
+        run: swift test --package-path clients/apple/Packages/KinovnaKit
+      - name: Unsigned IPA
+        run: clients/apple/scripts/build-ipa.sh "0.0.0" "$GITHUB_WORKSPACE/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apple
+          path: out/*.ipa

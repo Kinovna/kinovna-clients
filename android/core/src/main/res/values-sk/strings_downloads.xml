@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download">Stiahnuť</string>
+    <string name="download_progress">Sťahuje sa %1$d %%</string>
+    <string name="download_queued">Čaká…</string>
+    <string name="download_done">Stiahnuté</string>
+    <string name="download_failed">Stiahnutie zlyhalo</string>
+    <string name="downloads_title">Stiahnuté</string>
+    <string name="downloads_empty">Nič nie je stiahnuté</string>
+    <string name="downloads_empty_text">Film alebo epizódu stiahnete z ich detailu a potom ich pustíte aj bez pripojenia.</string>
+    <string name="download_delete">Zmazať stiahnuté</string>
+    <string name="download_delete_confirm">Zmazať stiahnutý súbor titulu „%1$s“ z tohto zariadenia?</string>
+    <string name="download_cancel">Zrušiť sťahovanie</string>
+    <string name="download_cancel_confirm">Prestať sťahovať „%1$s“ a zmazať rozpracovaný súbor?</string>
+    <string name="download_started">Sťahovanie začalo</string>
+    <string name="download_retry">Stiahnuť znova</string>
+    <string name="downloads_open">Stiahnuté tituly</string>
+    <string name="download_waiting_network">Čaká na pripojenie</string>
+</resources>

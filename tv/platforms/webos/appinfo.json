@@ -1,0 +1,17 @@
+{
+	"id": "cz.kinovna.tv",
+	"version": "0.1.0",
+	"vendor": "Kinovna",
+	"type": "web",
+	"main": "index.html",
+	"title": "Kinovna",
+	"icon": "icon.png",
+	"largeIcon": "largeIcon.png",
+	"bgColor": "#07070b",
+	"splashBackground": "splash.png",
+	"resolution": "1920x1080",
+	"disableBackHistoryAPI": true,
+	"handlesRelaunch": false,
+	"requiredMemory": 200,
+	"requiredACG": []
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App window (AppCompat for the app language); the content is drawn by Compose. -->
+    <style name="Theme.Kinovna" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/kinovna_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorPrimary">@color/kinovna_accent</item>
+        <item name="colorAccent">@color/kinovna_accent</item>
+    </style>
+</resources>

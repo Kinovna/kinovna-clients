@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast">Cast</string>
+    <string name="cast_playing_on">Playing on %1$s</string>
+    <string name="cast_loading">Sending to %1$s…</string>
+    <string name="cast_error">Chromecast could not play this title</string>
+    <string name="cast_stop">Play on this device</string>
+</resources>

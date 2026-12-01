@@ -1,0 +1,6 @@
+packages:
+  - desktop
+  - tv
+  # shared web packages and the web UI from the Server repo (cloned alongside: ../server)
+  - ../server/web
+  - ../server/web-packages/*

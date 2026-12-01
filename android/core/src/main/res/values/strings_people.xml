@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="people_cast">Cast</string>
+    <string name="people_crew">Crew</string>
+    <string name="people_actor">Actor</string>
+    <string name="people_born">Born</string>
+    <string name="people_died">Died</string>
+    <string name="people_birthplace">Place of birth</string>
+    <string name="people_more">More</string>
+    <string name="people_less">Less</string>
+    <string name="people_in_library">Titles in the library</string>
+    <string name="people_no_titles">Nothing in the library yet</string>
+    <string name="people_biography">Biography</string>
+    <string name="people_known_acting">Acting</string>
+    <string name="people_known_directing">Directing</string>
+    <string name="people_known_writing">Writing</string>
+    <string name="people_known_production">Production</string>
+    <string name="people_known_sound">Music</string>
+    <string name="people_known_camera">Camera</string>
+    <string name="people_known_editing">Editing</string>
+    <string name="people_known_creator">Creator</string>
+    <string name="people_job_director">Director</string>
+    <string name="people_job_screenplay">Screenplay</string>
+    <string name="people_job_writer">Writer</string>
+    <string name="people_job_story">Story</string>
+    <string name="people_job_novel">Novel</string>
+    <string name="people_job_creator">Created by</string>
+    <string name="people_job_music">Music</string>
+    <string name="people_job_camera">Cinematography</string>
+    <string name="people_job_producer">Producers</string>
+    <plurals name="people_age">
+        <item quantity="one">age %1$d</item>
+        <item quantity="other">age %1$d</item>
+    </plurals>
+    <plurals name="people_titles">
+        <item quantity="one">%1$d title in the library</item>
+        <item quantity="other">%1$d titles in the library</item>
+    </plurals>
+</resources>

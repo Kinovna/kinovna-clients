@@ -1,0 +1,47 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "Kinovna",
+	"version": "0.1.26",
+	"identifier": "cz.kinovna.desktop",
+	"build": {
+		"devUrl": "http://127.0.0.1:5173",
+		"frontendDist": "../../../server/web/build-desktop",
+		"beforeDevCommand": "pnpm --filter web dev --host 127.0.0.1 --port 5173 --strictPort",
+		"beforeBuildCommand": "pnpm --filter web build:desktop"
+	},
+	"app": {
+		"windows": [],
+		"security": {
+			"csp": null
+		}
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVFRUQ2RTY1OEY5MDgwMDAKUldRQWdKQ1BaVzd0N3ZvR3NYTjlncWgwbUF4T0xvWXN0ekpuL1FoK0VHK2RieDQ0N0hkMXVvQ1IK",
+			"endpoints": ["https://github.com/Kinovna/kinovna-releases/releases/latest/download/latest.json"],
+			"windows": {
+				"installMode": "basicUi"
+			}
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": ["dmg", "appimage", "deb"],
+		"publisher": "Kinovna",
+		"category": "Video",
+		"shortDescription": "Kinovna – desktop player",
+		"icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+		"resources": {
+			"mpv/": "mpv/",
+			"mpv-config/": "mpv-config/"
+		},
+		"macOS": {
+			"signingIdentity": "-"
+		},
+		"linux": {
+			"deb": {
+				"depends": ["mpv"]
+			}
+		}
+	}
+}

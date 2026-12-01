@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download">Stáhnout</string>
+    <string name="download_progress">Stahuje se %1$d %%</string>
+    <string name="download_queued">Čeká…</string>
+    <string name="download_done">Staženo</string>
+    <string name="download_failed">Stažení selhalo</string>
+    <string name="downloads_title">Stažené</string>
+    <string name="downloads_empty">Nic není staženo</string>
+    <string name="downloads_empty_text">Film nebo epizodu stáhnete z jejich detailu a pak je pustíte i bez připojení.</string>
+    <string name="download_delete">Smazat stažené</string>
+    <string name="download_delete_confirm">Smazat stažený soubor titulu „%1$s“ z tohoto zařízení?</string>
+    <string name="download_cancel">Zrušit stahování</string>
+    <string name="download_cancel_confirm">Přestat stahovat „%1$s“ a smazat rozpracovaný soubor?</string>
+    <string name="download_started">Stahování začalo</string>
+    <string name="download_retry">Stáhnout znovu</string>
+    <string name="downloads_open">Stažené tituly</string>
+    <string name="download_waiting_network">Čeká na připojení</string>
+</resources>

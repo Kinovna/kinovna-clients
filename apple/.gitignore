@@ -1,0 +1,5 @@
+Kinovna.xcodeproj/
+build/
+.build/
+.swiftpm/
+*.xcuserstate

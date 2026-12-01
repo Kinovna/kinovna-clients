@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile: default audio and subtitle languages (same wording as the web). -->
+<resources>
+    <string name="tracks_title">Audio and subtitles</string>
+    <string name="tracks_description">Default audio and subtitle language in all apps. What you pick in the player for a particular movie or series wins.</string>
+    <string name="tracks_audio">Audio language</string>
+    <string name="tracks_audio_hint">In this order; when no track matches, the file\'s default track plays.</string>
+    <string name="tracks_subtitles">Subtitle language</string>
+    <string name="tracks_ui_language">Interface language (%1$s)</string>
+    <string name="tracks_add">Add language…</string>
+    <string name="tracks_remove">Remove %1$s</string>
+    <string name="tracks_promote">Move %1$s up</string>
+    <string name="tracks_mode_label">Subtitles</string>
+    <string name="tracks_mode_off">Off</string>
+    <string name="tracks_mode_forced">Forced only (foreign parts)</string>
+    <string name="tracks_mode_foreign">When audio is not in my language</string>
+    <string name="tracks_mode_always">Always</string>
+    <string name="tracks_mode_hint_off">Subtitles never turn on by themselves, not even forced ones.</string>
+    <string name="tracks_mode_hint_forced">Only forced subtitles that translate foreign-language parts turn on.</string>
+    <string name="tracks_mode_hint_foreign">When the audio is in none of your audio languages, subtitles in your subtitle language turn on.</string>
+    <string name="tracks_mode_hint_always">Subtitles in your subtitle language always turn on when the file has them.</string>
+    <string name="tracks_override">A track picked manually in the player is remembered for that movie or series.</string>
+    <string name="tracks_saved">Audio and subtitle settings saved</string>
+    <!-- Subtitle look (same wording as the web). -->
+    <string name="subtitle_look_title">Subtitle look</string>
+    <string name="subtitle_look_description">Size, colour and placement of subtitles in all apps.</string>
+    <string name="subtitle_look_sample">This is how subtitles will look.</string>
+    <string name="subtitle_size">Size</string>
+    <string name="subtitle_size_value">%1$d %%</string>
+    <string name="subtitle_color">Colour</string>
+    <string name="subtitle_bold">Bold</string>
+    <string name="subtitle_edge">Style</string>
+    <string name="subtitle_edge_outline">Outline</string>
+    <string name="subtitle_edge_shadow">Shadow</string>
+    <string name="subtitle_edge_box">Background</string>
+    <string name="subtitle_edge_none">Plain</string>
+    <string name="subtitle_position">Height</string>
+    <string name="subtitle_position_value">%1$d %%</string>
+    <string name="subtitle_lower">Lower</string>
+    <string name="subtitle_higher">Higher</string>
+    <string name="subtitle_style_hint">Applies in all apps, to text subtitles. ASS subtitles keep their own style.</string>
+    <string name="subtitle_reset">Reset</string>
+</resources>

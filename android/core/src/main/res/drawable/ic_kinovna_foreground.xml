@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon foreground: golden clapperboard with a play button (108dp, 66dp safe zone). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F5B731"
+        android:pathData="M34,40h40a4,4 0,0 1,4 4v26a4,4 0,0 1,-4 4h-40a4,4 0,0 1,-4 -4v-26a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#F5B731"
+        android:pathData="M31,31.5l42,-7.4a2,2 0,0 1,2.3 1.6l0.9,5.1 -46.2,8.1 -0.9,-5.1a2,2 0,0 1,1.9 -2.3z" />
+    <path
+        android:fillColor="#0B0B0F"
+        android:pathData="M48,47.5v19l15,-9.5z" />
+</vector>

@@ -1,0 +1,38 @@
+{
+	"name": "tv",
+	"private": true,
+	"version": "0.1.26",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"package:webos": "vite build && node scripts/package.mjs webos",
+		"package:tizen": "vite build && node scripts/package.mjs tizen",
+		"package": "vite build && node scripts/package.mjs webos tizen",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"devDependencies": {
+		"@resvg/resvg-js": "^2.6.2",
+		"@sveltejs/adapter-static": "latest",
+		"@sveltejs/kit": "^3.0.0",
+		"@sveltejs/vite-plugin-svelte": "^7.2.0",
+		"@types/node": "^26.6.6",
+		"svelte": "^5.57.2",
+		"svelte-check": "^4.6.0",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.0"
+	},
+	"dependencies": {
+		"@kinovna/api-client": "workspace:*",
+		"@kinovna/core": "workspace:*",
+		"@kinovna/player": "workspace:*",
+		"@kinovna/ui": "workspace:*",
+		"@lucide/svelte": "latest",
+		"core-js": "^3.45.0",
+		"uqr": "^0.1.2"
+	}
+}

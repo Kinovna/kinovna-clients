@@ -1,0 +1,6 @@
+node_modules/
+target/
+/dist/
+/out/
+.svelte-kit/
+*.log

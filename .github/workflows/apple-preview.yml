@@ -1,0 +1,44 @@
+# Apple client preview: builds the apps for the iPhone and Apple TV simulators, signs in a test
+# user on the given server and saves screenshots, a video and a log (artifact apple-preview).
+# Runs manually, most easily via scripts/apple-preview.ps1.
+# Account: secrets KINOVNA_PREVIEW_USER and KINOVNA_PREVIEW_PASSWORD.
+name: Apple - preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: Server address reachable from the internet
+        required: true
+      language:
+        description: App language
+        type: choice
+        options: [cs, sk, en]
+        default: cs
+
+concurrency:
+  group: apple-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: iPhone and Apple TV simulators
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clients
+      - name: Screenshots and video
+        env:
+          KINOVNA_SERVER: ${{ inputs.server }}
+          KINOVNA_USER: ${{ secrets.KINOVNA_PREVIEW_USER }}
+          KINOVNA_PASSWORD: ${{ secrets.KINOVNA_PREVIEW_PASSWORD }}
+          LANGUAGE: ${{ inputs.language }}
+        run: clients/apple/scripts/preview.sh "$GITHUB_WORKSPACE/preview" "$LANGUAGE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apple-preview
+          path: preview/
+          if-no-files-found: ignore

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=1920, initial-scale=1" />
+		<title>Kinovna</title>
+		<script>
+			// Old TV browsers (Chromium 63): Svelte needs these before any module runs.
+			if (typeof globalThis === 'undefined') window.globalThis = window;
+			if (typeof queueMicrotask !== 'function')
+				window.queueMicrotask = function (cb) {
+					Promise.resolve().then(cb).catch(function (e) {
+						setTimeout(function () {
+							throw e;
+						});
+					});
+				};
+		</script>
+		%sveltekit.head%
+	</head>
+	<body>
+		<div class="boot" aria-hidden="true"><div class="boot-spinner"></div></div>
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

@@ -1,0 +1,408 @@
+# Kinovna clients: APK for phone and Android TV, desktop (Windows, Linux, macOS), LG webOS, Samsung Tizen
+# and unsigned IPAs for iPhone/iPad and Apple TV.
+# Triggered by a `v*` tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`, or
+# scripts\release-clients.ps1) and uploads the results as a GitHub Release. Manually: Actions →
+# Clients → Run workflow (build only, artifacts on the run).
+# Android signing: secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+# ANDROID_KEY_PASSWORD (uploaded by scripts\set-android-secrets.ps1).
+# In-app desktop updates: secret TAURI_SIGNING_PRIVATE_KEY (key %USERPROFILE%\.kinovna\desktop-updater,
+# scripts\set-desktop-secrets.ps1) → signed packages (.sig) and latest.json in the release.
+# Google Play: secret PLAY_SERVICE_ACCOUNT_JSON (scripts\set-play-secrets.ps1) → job "Google Play"
+# uploads the phone and TV AABs; track and release status from the variables PLAY_TRACK (default internal)
+# and PLAY_RELEASE_STATUS (default completed; until the app is published on Play it must be draft).
+# The first upload has to be done manually in Play Console.
+# Runner: everything except Apple runs on a self-hosted Windows runner (labels `kinovna,windows-x64`,
+# tools on D:, Linux desktop in WSL2); Apple runs on GitHub's macOS. Caches (Gradle, pnpm,
+# cargo target) live outside the working folder because checkout wipes it.
+name: Clients
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # server address prefilled in the TV app
+  KINOVNA_TV_SERVER: ${{ vars.KINOVNA_TV_SERVER }}
+
+jobs:
+  android:
+    name: Android (phone + TV)
+    runs-on: [self-hosted, kinovna]
+    defaults:
+      run:
+        working-directory: clients/android
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clients
+      # Sibling server repo (web UI and packages, OpenAPI): secret SERVER_REPO_TOKEN = token
+      # with read access to Kinovna/kinovna
+      - uses: actions/checkout@v4
+        with:
+          repository: Kinovna/kinovna
+          path: server
+          token: ${{ secrets.SERVER_REPO_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      # Android SDK is preinstalled on the runner (ANDROID_HOME, licenses accepted)
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::Missing signing key: run scripts\set-android-secrets.ps1"
+            exit 1
+          fi
+          # path with forward slashes: Windows backslashes would be treated as escapes in the properties file
+          temp=$(cygpath -m "$RUNNER_TEMP" 2>/dev/null || echo "$RUNNER_TEMP")
+          echo "$KEYSTORE" | base64 -d > "$temp/kinovna-release.jks"
+          {
+            echo "storeFile=$temp/kinovna-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --build-cache :mobile:assembleRelease :tv:assembleRelease :mobile:bundleRelease :tv:bundleRelease
+      - name: Naming
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || version="dev-${GITHUB_SHA::7}"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp mobile/build/outputs/apk/release/*-release.apk "$GITHUB_WORKSPACE/out/kinovna-android-$version.apk"
+          cp tv/build/outputs/apk/release/*-release.apk "$GITHUB_WORKSPACE/out/kinovna-androidtv-$version.apk"
+          # AAB and R8 mapping for Google Play (not part of the GitHub Release)
+          mkdir -p "$GITHUB_WORKSPACE/play"
+          for module in mobile tv; do
+            cp "$module/build/outputs/bundle/release/$module-release.aab" "$GITHUB_WORKSPACE/play/$module.aab"
+            cp "$module/build/outputs/mapping/release/mapping.txt" "$GITHUB_WORKSPACE/play/$module-mapping.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play
+          path: play/*
+
+  play:
+    name: Google Play (${{ matrix.module }})
+    if: github.ref_type == 'tag'
+    needs: android
+    runs-on: [self-hosted, kinovna]
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: mobile
+            package: cz.kinovna.mobile
+          - module: tv
+            package: cz.kinovna.tv
+    env:
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Check Google Play account
+        run: |
+          [ -n "$PLAY_JSON" ] || echo "::notice::Without PLAY_SERVICE_ACCOUNT_JSON nothing is uploaded to Google Play"
+      - uses: actions/checkout@v4
+        if: env.PLAY_JSON != ''
+        with:
+          path: clients
+          sparse-checkout: android/play
+      - uses: actions/download-artifact@v4
+        if: env.PLAY_JSON != ''
+        with:
+          name: play
+          path: play
+      - uses: r0adkll/upload-google-play@v1
+        if: env.PLAY_JSON != ''
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ matrix.package }}
+          releaseFiles: play/${{ matrix.module }}.aab
+          mappingFile: play/${{ matrix.module }}-mapping.txt
+          releaseName: ${{ github.ref_name }}
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+          whatsNewDirectory: clients/android/play/whatsnew
+
+  desktop:
+    name: Desktop (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: '["self-hosted", "kinovna"]'
+            # Inno Setup installer (scripts/build-installer.mjs), not Tauri bundles
+            bundles: none
+            target_dir: D:/cache/target/desktop
+          - name: macOS
+            os: '"macos-latest"'
+            # app: .app bundle for in-app updates (.app.tar.gz), dmg for download
+            bundles: app,dmg
+            target: aarch64-apple-darwin
+            arch: arm64
+          # Intel Macs paused for now (macOS minutes are billed 10x); to restore:
+          # - name: macOS Intel / os: macos-latest / bundles: dmg / target: x86_64-apple-darwin / arch: x64
+    runs-on: ${{ fromJSON(matrix.os) }}
+    defaults:
+      run:
+        working-directory: clients
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clients
+      # Sibling server repo (web UI and packages, OpenAPI): secret SERVER_REPO_TOKEN = token
+      # with read access to Kinovna/kinovna
+      - uses: actions/checkout@v4
+        with:
+          repository: Kinovna/kinovna
+          path: server
+          token: ${{ secrets.SERVER_REPO_TOKEN }}
+      # self-hosted runner: the Rust build stays between runs outside the working folder (checkout wipes it)
+      - name: Build cache
+        if: matrix.target_dir
+        run: echo "CARGO_TARGET_DIR=${{ matrix.target_dir }}" >> "$GITHUB_ENV"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          # per-job folder: runners on one machine share the home folder (EBUSY)
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: ${{ !matrix.target_dir && 'pnpm' || '' }}
+          cache-dependency-path: clients/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        if: ${{ !matrix.target_dir }}
+        with:
+          workspaces: clients/desktop/src-tauri
+          key: ${{ matrix.target }}
+      - run: pnpm install --frozen-lockfile
+      # macOS: libmpv for the bundle architecture (Intel is cross-built on the ARM runner)
+      - name: mpv and uosc
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm --filter desktop fetch-mpv ${{ matrix.arch && format('--arch {0}', matrix.arch) || '' }}
+      # the build in CARGO_TARGET_DIR persists between runs, old packages must not (cp *.exe would also pick up a previous version)
+      - name: Remove old packages
+        run: rm -rf "${CARGO_TARGET_DIR:-desktop/src-tauri/target}/${{ matrix.target && format('{0}/', matrix.target) || '' }}release/bundle"
+      - name: Build
+        if: runner.os != 'Windows'
+        run: pnpm --filter desktop tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+      - name: Build (Windows, Inno Setup)
+        if: runner.os == 'Windows'
+        run: pnpm --filter desktop tauri build --no-bundle && node desktop/scripts/build-installer.mjs --out "$GITHUB_WORKSPACE/inno"
+      - name: Naming
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || version="dev-${GITHUB_SHA::7}"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          bundle=${CARGO_TARGET_DIR:-desktop/src-tauri/target}/${{ matrix.target && format('{0}/', matrix.target) || '' }}release/bundle
+          case "$RUNNER_OS" in
+            Windows) cp "$GITHUB_WORKSPACE"/inno/*.exe "$GITHUB_WORKSPACE/out/kinovna-desktop-$version-windows-x64-setup.exe" ;;
+            macOS)
+              cp "$bundle"/dmg/*.dmg "$GITHUB_WORKSPACE/out/kinovna-desktop-$version-macos-${{ matrix.arch }}.dmg"
+              # in-app update (updater) replaces the whole .app bundle
+              app=$(ls -d "$bundle"/macos/*.app | head -n 1)
+              tar -czf "$GITHUB_WORKSPACE/out/kinovna-desktop-$version-macos-${{ matrix.arch }}.app.tar.gz" -C "$(dirname "$app")" "$(basename "$app")" ;;
+          esac
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # signatures for in-app updates (.sig next to the packages); skipped without the secret
+      - name: Update signature
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: node desktop/scripts/updater-manifest.mjs "$GITHUB_WORKSPACE/out" "$VERSION" --sign-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: out/*
+
+  desktop-linux:
+    name: Desktop (Linux)
+    # in WSL2 (Ubuntu 22.04 for the AppImage glibc) on the self-hosted runner; same script as the
+    # local release, builds in its own copy of the repo in WSL (the build persists between runs)
+    runs-on: [self-hosted, kinovna]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clients
+      # Sibling server repo (web UI and packages, OpenAPI): secret SERVER_REPO_TOKEN = token
+      # with read access to Kinovna/kinovna
+      - uses: actions/checkout@v4
+        with:
+          repository: Kinovna/kinovna
+          path: server
+          token: ${{ secrets.SERVER_REPO_TOKEN }}
+      - name: Build (WSL)
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || version="dev-${GITHUB_SHA::7}"
+          # script with LF for bash in WSL: the runner working folder survives between runs and a file checked out
+          # earlier with CRLF is not overwritten by git when the content is the same, even after .gitattributes (eol=lf)
+          rm -f clients/scripts/build-linux-desktop.sh
+          git -C clients checkout -- scripts/build-linux-desktop.sh
+          # D:/work/... → /mnt/d/work/...
+          wsl_path() { local p; p=$(cygpath -m "$1"); echo "/mnt/$(echo "${p:0:1}" | tr A-Z a-z)${p:2}"; }
+          mkdir -p out
+          # wsl.exe from Git Bash: no MSYS path conversion; AppImage without FUSE (extracted and run)
+          # key for update signatures passed into WSL via WSLENV (not on the command line)
+          export WSLENV=TAURI_SIGNING_PRIVATE_KEY/u
+          MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 -- env APPIMAGE_EXTRACT_AND_RUN=1 bash -l \
+            "$(wsl_path "$GITHUB_WORKSPACE/clients/scripts/build-linux-desktop.sh")" \
+            "$(wsl_path "$GITHUB_WORKSPACE/clients")" "$GITHUB_SHA" "$(wsl_path "$GITHUB_WORKSPACE/out")" "$version" \
+            "$(wsl_path "$GITHUB_WORKSPACE/server")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-Linux
+          path: out/*
+
+  tv:
+    name: TV (LG webOS, Samsung Tizen)
+    runs-on: [self-hosted, kinovna]
+    defaults:
+      run:
+        working-directory: clients
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clients
+      # Sibling server repo (web UI and packages, OpenAPI): secret SERVER_REPO_TOKEN = token
+      # with read access to Kinovna/kinovna
+      - uses: actions/checkout@v4
+        with:
+          repository: Kinovna/kinovna
+          path: server
+          token: ${{ secrets.SERVER_REPO_TOKEN }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          # per-job folder: runners on one machine share the home folder (EBUSY)
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @webos-tools/cli
+      - run: pnpm install --frozen-lockfile
+      - name: LG webOS (.ipk)
+        run: pnpm --filter tv package:webos
+      # signing with the Samsung certificate (profile kinovna-samsung in Tizen Studio on the runner,
+      # TIZEN_STUDIO from the runner's .env); the package can only be installed on TVs listed in the certificate
+      - name: Samsung Tizen (.wgt)
+        run: pnpm --filter tv package:tizen
+      - name: Naming
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || version="dev-${GITHUB_SHA::7}"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp tv/dist/*.ipk "$GITHUB_WORKSPACE/out/kinovna-webos-$version.ipk"
+          cp tv/dist/Kinovna.wgt "$GITHUB_WORKSPACE/out/kinovna-tizen-$version.wgt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv
+          path: out/*
+
+  apple:
+    name: iOS and tvOS (unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: clients
+      # Sibling server repo (web UI and packages, OpenAPI): secret SERVER_REPO_TOKEN = token
+      # with read access to Kinovna/kinovna
+      - uses: actions/checkout@v4
+        with:
+          repository: Kinovna/kinovna
+          path: server
+          token: ${{ secrets.SERVER_REPO_TOKEN }}
+      - name: Unsigned IPA
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || version="0.0.0"
+          clients/apple/scripts/build-ipa.sh "$version" "$GITHUB_WORKSPACE/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apple
+          path: out/*.ipa
+
+  release:
+    name: GitHub Release
+    if: github.ref_type == 'tag'
+    needs: [android, desktop, desktop-linux, tv, apple]
+    runs-on: [self-hosted, kinovna]
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      # AAB and R8 mapping belong only in Google Play
+      - name: Without Google Play files
+        run: rm -f out/*.aab out/*-mapping.txt
+      # release notes (same for the private and public repo and the local release)
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/release-notes.md
+            desktop/scripts/updater-manifest.mjs
+          sparse-checkout-cone-mode: false
+          path: repo
+      - name: Release notes
+        run: cp repo/.github/release-notes.md notes.md
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # latest.json for in-app desktop updates (signed packages from the Desktop jobs)
+      - name: Desktop update manifest
+        run: node repo/desktop/scripts/updater-manifest.mjs out "${GITHUB_REF_NAME#v}"
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Kinovna ${{ github.ref_name }}
+          files: out/*
+          generate_release_notes: true
+          body_path: notes.md
+      # Public repo with the installers (the "Apps" page in Kinovna downloads from there; this repo is
+      # private). Secret RELEASES_TOKEN = fine-grained token with Contents: write on kinovna-releases.
+      - name: Public release (Kinovna/kinovna-releases)
+        if: env.RELEASES_TOKEN != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: Kinovna/kinovna-releases
+          token: ${{ secrets.RELEASES_TOKEN }}
+          tag_name: ${{ github.ref_name }}
+          name: Kinovna ${{ github.ref_name }}
+          files: out/*
+          body_path: notes.md

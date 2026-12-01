@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Account profiles -->
+    <string name="profiles_who_is_watching">Who\'s watching?</string>
+    <string name="profiles_switch">Switch profile</string>
+    <string name="profiles_manage">Manage profiles</string>
+    <string name="profiles_manage_hint">Parental controls and the PIN are set on the web in Profile.</string>
+    <string name="profiles_add">Add profile</string>
+    <string name="profiles_name">Profile name</string>
+
+    <!-- Parental lock -->
+    <string name="parental_locked">Locked</string>
+    <string name="parental_locked_message">This title is locked by the parental lock.</string>
+    <string name="parental_unlock_title">Unlock title</string>
+    <string name="parental_unlock_message">This title is locked by the parental lock. Enter the account PIN to play it.</string>
+    <string name="parental_unlock">Unlock</string>
+    <string name="parental_wrong_pin">Wrong PIN.</string>
+    <string name="parental_too_many">Too many wrong attempts. Try again later.</string>
+    <string name="parental_no_pin">The account has no PIN set. Set it on the website under Profile.</string>
+    <string name="parental_delete_digit">Delete digit</string>
+</resources>

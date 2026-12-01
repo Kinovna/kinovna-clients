@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profiles_who_is_watching">Kto sa pozerá?</string>
+    <string name="profiles_switch">Prepnúť profil</string>
+    <string name="profiles_manage">Spravovať profily</string>
+    <string name="profiles_manage_hint">Rodičovský zámok a PIN sa nastavujú na webe v Profile.</string>
+    <string name="profiles_add">Pridať profil</string>
+    <string name="profiles_name">Meno profilu</string>
+
+    <string name="parental_locked">Zamknuté</string>
+    <string name="parental_locked_message">Titul je zamknutý rodičovským zámkom.</string>
+    <string name="parental_unlock_title">Odomknúť titul</string>
+    <string name="parental_unlock_message">Titul je zamknutý rodičovským zámkom. Na prehranie zadajte PIN účtu.</string>
+    <string name="parental_unlock">Odomknúť</string>
+    <string name="parental_wrong_pin">Nesprávny PIN.</string>
+    <string name="parental_too_many">Príliš veľa chybných pokusov. Skúste to neskôr.</string>
+    <string name="parental_no_pin">Účet nemá nastavený PIN, nastavte ho na webe v Profile.</string>
+    <string name="parental_delete_digit">Zmazať číslicu</string>
+</resources>

@@ -1,0 +1,17 @@
+{
+	"name": "desktop",
+	"private": true,
+	"version": "0.1.26",
+	"type": "module",
+	"scripts": {
+		"tauri": "tauri",
+		"dev": "tauri dev",
+		"build": "tauri build",
+		"fetch-mpv": "node scripts/fetch-mpv.mjs",
+		"package:windows": "tauri build --no-bundle && node scripts/build-installer.mjs"
+	},
+	"devDependencies": {
+		"@tauri-apps/cli": "^2.12.4",
+		"7zip-bin": "^5.2.0"
+	}
+}

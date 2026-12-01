@@ -1,0 +1,15 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "Local UI (server selection). Server pages get the capability at runtime (server.rs).",
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		"allow-server-get",
+		"allow-server-check",
+		"allow-server-connect",
+		"allow-server-change",
+		"allow-debug-open",
+		"allow-open-external"
+	]
+}

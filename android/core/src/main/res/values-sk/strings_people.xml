@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="people_cast">Herci</string>
+    <string name="people_crew">Tvorcovia</string>
+    <string name="people_actor">Herec</string>
+    <string name="people_born">Narodenie</string>
+    <string name="people_died">Úmrtie</string>
+    <string name="people_birthplace">Miesto narodenia</string>
+    <string name="people_more">Viac</string>
+    <string name="people_less">Menej</string>
+    <string name="people_in_library">Tituly v knižnici</string>
+    <string name="people_no_titles">V knižnici zatiaľ nič</string>
+    <string name="people_biography">Životopis</string>
+    <string name="people_known_acting">Herectvo</string>
+    <string name="people_known_directing">Réžia</string>
+    <string name="people_known_writing">Scenár</string>
+    <string name="people_known_production">Produkcia</string>
+    <string name="people_known_sound">Hudba</string>
+    <string name="people_known_camera">Kamera</string>
+    <string name="people_known_editing">Strih</string>
+    <string name="people_known_creator">Tvorca</string>
+    <string name="people_job_director">Réžia</string>
+    <string name="people_job_screenplay">Scenár</string>
+    <string name="people_job_writer">Scenár</string>
+    <string name="people_job_story">Námet</string>
+    <string name="people_job_novel">Predloha</string>
+    <string name="people_job_creator">Tvorcovia</string>
+    <string name="people_job_music">Hudba</string>
+    <string name="people_job_camera">Kamera</string>
+    <string name="people_job_producer">Produkcia</string>
+    <plurals name="people_age">
+        <item quantity="one">%1$d rok</item>
+        <item quantity="few">%1$d roky</item>
+        <item quantity="many">%1$d roka</item>
+        <item quantity="other">%1$d rokov</item>
+    </plurals>
+    <plurals name="people_titles">
+        <item quantity="one">%1$d titul v knižnici</item>
+        <item quantity="few">%1$d tituly v knižnici</item>
+        <item quantity="many">%1$d titulu v knižnici</item>
+        <item quantity="other">%1$d titulov v knižnici</item>
+    </plurals>
+</resources>

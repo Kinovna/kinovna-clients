@@ -1,0 +1,8 @@
+{
+	"name": "kinovna-clients",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "pnpm -r --filter tv --filter desktop check"
+	}
+}

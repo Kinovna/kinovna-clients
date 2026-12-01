@@ -1,0 +1,121 @@
+/*
+ * Kinovna TV – the dark "cinema" theme of the web client, sized for a 1920×1080 screen
+ * viewed from the couch.
+ *
+ * Oldest target is Chromium 63 (Samsung 2019). Not available there, so not used:
+ * flexbox `gap` (84) – use margins, `inset` (87), `aspect-ratio` (88), `:is/:where` (88),
+ * `:focus-visible` (86), `color-mix`, `@layer`. Grid `gap` (66) is fine.
+ */
+
+:root {
+	--color-bg: #07070b;
+	--color-surface: #101017;
+	--color-surface-2: #181822;
+	--color-surface-3: #22222e;
+	--color-line: #2a2a38;
+	--color-text: #ececf3;
+	--color-muted: #9a9aad;
+	--color-faint: #5f5f73;
+	--color-accent: #f5b83d;
+	--color-accent-strong: #ffc95c;
+	--color-accent-ink: #1a1206;
+	--color-danger: #f0616d;
+	--color-success: #3fcf8e;
+	--font-sans: 'Inter', 'Samsung One', 'LG Smart UI', Roboto, Arial, sans-serif;
+
+	/* safe area: TVs may overscan the outer edge */
+	--safe-x: 80px;
+	--safe-y: 48px;
+	--radius: 14px;
+	--focus-scale: 1.06;
+	--speed: 160ms;
+	/* collapsed side menu and the left edge of the content next to it */
+	--menu-width: 120px;
+	--content-x: 180px;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: var(--color-bg);
+}
+
+/* the 1920×1080 design surface, scaled to the viewport by the root layout */
+body {
+	margin: 0;
+	width: 1920px;
+	height: 1080px;
+	overflow: hidden;
+	/* no background: it would cover the backdrop layer (z-index -1); html has it */
+	color: var(--color-text);
+	font-family: var(--font-sans);
+	font-size: 28px;
+	line-height: 1.35;
+	-webkit-font-smoothing: antialiased;
+	transform-origin: 0 0;
+}
+
+/* video players draw below the page (AVPlay, <video> layer): the page turns transparent */
+html.video-underlay,
+html.video-underlay body {
+	background: transparent;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+/* text cut after `--lines` lines (class="clamp" style:--lines={3}) */
+.clamp {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--lines, 3);
+	line-clamp: var(--lines, 3);
+	overflow: hidden;
+}
+
+/* the focus engine marks the focused element; the browser outline is never shown */
+:focus {
+	outline: none;
+}
+
+.boot {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.boot-spinner {
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	border: 6px solid var(--color-surface-3);
+	border-top-color: var(--color-accent);
+	animation: boot-spin 0.8s linear infinite;
+}
+@keyframes boot-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}

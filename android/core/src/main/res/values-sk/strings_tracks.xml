@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profil: predvolené jazyky zvuku a titulkov (rovnaké texty ako web). -->
+<resources>
+    <string name="tracks_title">Zvuk a titulky</string>
+    <string name="tracks_description">Predvolený jazyk zvuku a titulkov vo všetkých aplikáciách. Čo zvolíte v prehrávači pri konkrétnom filme alebo seriáli, má prednosť.</string>
+    <string name="tracks_audio">Jazyk zvuku</string>
+    <string name="tracks_audio_hint">V tomto poradí; keď stopa nie je v žiadnom z nich, hrá predvolená stopa súboru.</string>
+    <string name="tracks_subtitles">Jazyk titulkov</string>
+    <string name="tracks_ui_language">Podľa jazyka rozhrania (%1$s)</string>
+    <string name="tracks_add">Pridať jazyk…</string>
+    <string name="tracks_remove">Odobrať %1$s</string>
+    <string name="tracks_promote">Posunúť %1$s vyššie</string>
+    <string name="tracks_mode_label">Titulky</string>
+    <string name="tracks_mode_off">Vypnuté</string>
+    <string name="tracks_mode_forced">Len vynútené (preklad cudzích pasáží)</string>
+    <string name="tracks_mode_foreign">Keď zvuk nie je v mojom jazyku</string>
+    <string name="tracks_mode_always">Vždy</string>
+    <string name="tracks_mode_hint_off">Titulky sa samy nezapnú, ani vynútené.</string>
+    <string name="tracks_mode_hint_forced">Zapnú sa len vynútené titulky, ktoré prekladajú cudzojazyčné pasáže.</string>
+    <string name="tracks_mode_hint_foreign">Keď zvuk nie je v žiadnom z vašich jazykov zvuku, zapnú sa titulky v jazyku titulkov.</string>
+    <string name="tracks_mode_hint_always">Titulky v jazyku titulkov sa zapnú vždy, keď ich súbor má.</string>
+    <string name="tracks_override">Ručná voľba stopy v prehrávači sa zapamätá pre daný film alebo seriál.</string>
+    <string name="tracks_saved">Nastavenie zvuku a titulkov uložené</string>
+    <!-- Subtitle look (same wording as the web). -->
+    <string name="subtitle_look_title">Vzhľad titulkov</string>
+    <string name="subtitle_look_description">Veľkosť, farba a umiestnenie titulkov vo všetkých aplikáciách.</string>
+    <string name="subtitle_look_sample">Takto budú vyzerať titulky.</string>
+    <string name="subtitle_size">Veľkosť</string>
+    <string name="subtitle_size_value">%1$d %%</string>
+    <string name="subtitle_color">Farba</string>
+    <string name="subtitle_bold">Tučné</string>
+    <string name="subtitle_edge">Štýl</string>
+    <string name="subtitle_edge_outline">Obrys</string>
+    <string name="subtitle_edge_shadow">Tieň</string>
+    <string name="subtitle_edge_box">Podklad</string>
+    <string name="subtitle_edge_none">Bez efektu</string>
+    <string name="subtitle_position">Výška</string>
+    <string name="subtitle_position_value">%1$d %%</string>
+    <string name="subtitle_lower">Nižšie</string>
+    <string name="subtitle_higher">Vyššie</string>
+    <string name="subtitle_style_hint">Platí vo všetkých aplikáciách, pre textové titulky. Titulky ASS si ponechajú vlastný štýl.</string>
+    <string name="subtitle_reset">Obnoviť</string>
+</resources>

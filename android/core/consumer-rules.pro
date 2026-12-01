@@ -1,0 +1,4 @@
+-keepattributes *Annotation*, InnerClasses, Signature
+-keep,includedescriptorclasses class cz.kinovna.api.**$$serializer { *; }
+-keepclassmembers class cz.kinovna.api.** { *** Companion; }
+-keepclasseswithmembers class cz.kinovna.api.** { kotlinx.serialization.KSerializer serializer(...); }
