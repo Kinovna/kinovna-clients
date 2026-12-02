@@ -88,11 +88,13 @@ pub fn run() {
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(960.0, 600.0)
                 .background_color(tauri::window::Color(7, 7, 11, 255))
-                // WebView2 without HTTP/3: with split DNS pointing at a local proxy without QUIC, a
-                // remembered h3 offer from Cloudflare ended in ERR_QUIC_PROTOCOL_ERROR
+                // WebView2 without HTTP/3 and without DNS HTTPS records: with split DNS pointing at a
+                // local proxy, the router still passes Cloudflare's HTTPS record on. Its h3 offer ended in
+                // ERR_QUIC_PROTOCOL_ERROR and its ECH key made the browser send the outer name
+                // cloudflare-ech.com, which the proxy rejected (ERR_SSL_UNRECOGNIZED_NAME_ALERT).
                 // (this replaces wry's default arguments, which is why they are repeated here)
                 .additional_browser_args(
-                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-quic",
+                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,UseDnsHttpsSvcb,UseDnsHttpsSvcbAlpn,EncryptedClientHello --disable-quic",
                 )
                 .initialization_script(format!("window.__KINOVNA_SHELL__ = {shell};"))
                 .initialization_script(DEBUG_SHORTCUT)
