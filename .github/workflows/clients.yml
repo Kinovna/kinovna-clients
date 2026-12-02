@@ -207,8 +207,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm --filter desktop fetch-mpv ${{ matrix.arch && format('--arch {0}', matrix.arch) || '' }}
       # the build in CARGO_TARGET_DIR persists between runs, old packages must not (cp *.exe would also pick up a previous version)
+      # the Windows installer folder lives outside the checkout (clean does not reach it) and stays between runs too
       - name: Remove old packages
-        run: rm -rf "${CARGO_TARGET_DIR:-desktop/src-tauri/target}/${{ matrix.target && format('{0}/', matrix.target) || '' }}release/bundle"
+        run: |
+          rm -rf "${CARGO_TARGET_DIR:-desktop/src-tauri/target}/${{ matrix.target && format('{0}/', matrix.target) || '' }}release/bundle"
+          rm -rf "$GITHUB_WORKSPACE/inno"
       - name: Build
         if: runner.os != 'Windows'
         run: pnpm --filter desktop tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
