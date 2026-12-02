@@ -81,7 +81,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           [ "$GITHUB_REF_TYPE" = tag ] || version="dev-${GITHUB_SHA::7}"
-          mkdir -p "$GITHUB_WORKSPACE/out"
+          rm -rf "$GITHUB_WORKSPACE/out" && mkdir -p "$GITHUB_WORKSPACE/out"
           cp mobile/build/outputs/apk/release/*-release.apk "$GITHUB_WORKSPACE/out/kinovna-android-$version.apk"
           cp tv/build/outputs/apk/release/*-release.apk "$GITHUB_WORKSPACE/out/kinovna-androidtv-$version.apk"
           # AAB and R8 mapping for Google Play (not part of the GitHub Release)
@@ -222,7 +222,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           [ "$GITHUB_REF_TYPE" = tag ] || version="dev-${GITHUB_SHA::7}"
-          mkdir -p "$GITHUB_WORKSPACE/out"
+          rm -rf "$GITHUB_WORKSPACE/out" && mkdir -p "$GITHUB_WORKSPACE/out"
           bundle=${CARGO_TARGET_DIR:-desktop/src-tauri/target}/${{ matrix.target && format('{0}/', matrix.target) || '' }}release/bundle
           case "$RUNNER_OS" in
             Windows) cp "$GITHUB_WORKSPACE"/inno/*.exe "$GITHUB_WORKSPACE/out/kinovna-desktop-$version-windows-x64-setup.exe" ;;
@@ -325,7 +325,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           [ "$GITHUB_REF_TYPE" = tag ] || version="dev-${GITHUB_SHA::7}"
-          mkdir -p "$GITHUB_WORKSPACE/out"
+          rm -rf "$GITHUB_WORKSPACE/out" && mkdir -p "$GITHUB_WORKSPACE/out"
           cp tv/dist/*.ipk "$GITHUB_WORKSPACE/out/kinovna-webos-$version.ipk"
           cp tv/dist/Kinovna.wgt "$GITHUB_WORKSPACE/out/kinovna-tizen-$version.wgt"
       - uses: actions/upload-artifact@v4
