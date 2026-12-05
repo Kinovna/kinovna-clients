@@ -1,0 +1,23 @@
+Kinovna is the Windows app for Kinovna, a media server you run yourself at home or on your own server. Your films and series stay on your disks; the app plays them from your server, in full quality, with the mpv player built in.
+
+Important: Kinovna needs a Kinovna server. The app does not contain or offer any content: it plays only videos from the server you sign in to. More at kinovna.com.
+
+PLAYED AS IT IS
+• mpv inside the app window: 4K, HEVC, 10-bit, HDR, Dolby TrueHD and DTS without transcoding
+• When only the container or audio does not fit, the server remuxes or converts just the audio; the picture is never re-encoded
+• All audio and subtitle tracks, external subtitles and adjustable subtitle look
+
+YOUR LIBRARY
+• Movies and series with posters, descriptions, cast and seasons
+• Several versions of one title (4K, 1080p…), each with its own tracks
+• Continue watching where you stopped, on any device
+
+FOR THE WHOLE HOUSEHOLD
+• Profiles with their own history and lists
+• Age limits and permissions set on the server
+• Server administration in the same app (for administrators)
+
+PRIVATE BY DESIGN
+No ads, no analytics, no tracking. The app talks only to the server you choose.
+
+Kinovna is open source (AGPL-3.0): github.com/Kinovna

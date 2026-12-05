@@ -7,24 +7,12 @@
 // when missing the pinned version is installed (portable) into .cache/inno-setup-<version>.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { arg, cache, checkReleaseBuild, root, source, version } from './release-build.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const cache = join(root, '.cache');
-const target = process.env.CARGO_TARGET_DIR ? resolve(process.env.CARGO_TARGET_DIR) : join(root, 'src-tauri', 'target');
-const source = join(target, 'release');
-const outArg = process.argv.indexOf('--out');
-const out = outArg > 0 ? resolve(process.argv[outArg + 1]) : join(source, 'installer');
-const version = JSON.parse(readFileSync(join(root, 'src-tauri', 'tauri.conf.json'), 'utf8')).version;
-
-if (process.platform !== 'win32') throw new Error('the Windows installer is built on Windows only');
-for (const path of ['kinovna-desktop.exe', 'mpv', 'mpv-config']) {
-	if (!existsSync(join(source, path))) {
-		throw new Error(`${join(source, path)} is missing: run "tauri build --no-bundle" (and fetch-mpv) first`);
-	}
-}
+const out = resolve(arg('--out') ?? join(source, 'installer'));
+checkReleaseBuild('the Windows installer');
 
 /** Pinned Inno Setup for machines without it (bump deliberately). */
 const INNO_VERSION = '7.1.1';

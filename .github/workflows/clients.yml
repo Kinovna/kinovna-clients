@@ -218,6 +218,22 @@ jobs:
       - name: Build (Windows, Inno Setup)
         if: runner.os == 'Windows'
         run: pnpm --filter desktop tauri build --no-bundle && node desktop/scripts/build-installer.mjs --out "$GITHUB_WORKSPACE/inno"
+      # Microsoft Store package (unsigned, Partner Center signs it), only once desktop/msix/store.json
+      # has the identity from Partner Center; not part of the GitHub Release
+      - name: MSIX for the Microsoft Store
+        if: runner.os == 'Windows'
+        run: |
+          rm -rf "$GITHUB_WORKSPACE/msix"
+          if node -e "process.exit(require('./desktop/msix/store.json').identityName ? 0 : 1)"; then
+            node desktop/scripts/build-msix.mjs --out "$GITHUB_WORKSPACE/msix"
+          else
+            echo "::notice::desktop/msix/store.json has no Partner Center identity yet, MSIX skipped"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows' && hashFiles('msix/*.msix') != ''
+        with:
+          name: msstore
+          path: msix/*.msix
       - name: Naming
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -372,9 +388,9 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      # AAB and R8 mapping belong only in Google Play
-      - name: Without Google Play files
-        run: rm -f out/*.aab out/*-mapping.txt
+      # AAB and R8 mapping belong only in Google Play, the MSIX only in the Microsoft Store
+      - name: Without store-only files
+        run: rm -f out/*.aab out/*-mapping.txt out/*.msix
       # release notes (same for the private and public repo and the local release)
       - uses: actions/checkout@v4
         with:

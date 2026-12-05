@@ -80,6 +80,8 @@ pub fn run() {
                 "embed": mpv::embed_supported(&handle),
                 // updating directly from the app (update_install), otherwise just a download link
                 "updater": update::supported(),
+                // Microsoft Store install: no update banner (the Store updates the app)
+                "store": update::store_managed(),
             });
             let navigation = handle.clone();
             let popup = handle.clone();

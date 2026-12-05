@@ -1,0 +1,23 @@
+Kinovna je aplikace pro Windows k serveru Kinovna, mediálnímu serveru, který provozujete sami doma nebo na vlastním serveru. Filmy a seriály zůstávají na vašich discích; aplikace je přehrává z vašeho serveru v plné kvalitě s vestavěným přehrávačem mpv.
+
+Důležité: Kinovna potřebuje server Kinovna. Aplikace neobsahuje ani nenabízí žádný obsah: přehrává jen videa ze serveru, ke kterému se přihlásíte. Více na kinovna.com.
+
+PŘEHRÁVÁ, JAK TO JE
+• mpv přímo v okně aplikace: 4K, HEVC, 10 bitů, HDR, Dolby TrueHD a DTS bez překódování
+• Když nesedí jen kontejner nebo zvuk, server přebalí soubor nebo převede jen zvuk; obraz se nikdy nepřekódovává
+• Všechny zvukové stopy a titulky, externí titulky a nastavitelný vzhled titulků
+
+VAŠE KNIHOVNA
+• Filmy a seriály s plakáty, popisy, herci a řadami
+• Více verzí jednoho titulu (4K, 1080p…), každá s vlastními stopami
+• Pokračování tam, kde jste skončili, na libovolném zařízení
+
+PRO CELOU DOMÁCNOST
+• Profily s vlastní historií a seznamy
+• Věková omezení a oprávnění nastavená na serveru
+• Správa serveru ve stejné aplikaci (pro správce)
+
+SOUKROMÍ NA PRVNÍM MÍSTĚ
+Žádné reklamy, analytika ani sledování. Aplikace komunikuje jen se serverem, který si zvolíte.
+
+Kinovna je open source (AGPL-3.0): github.com/Kinovna

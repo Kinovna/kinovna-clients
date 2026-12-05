@@ -32,10 +32,27 @@ impl UpdateError {
     }
 }
 
-/// Can this installation update itself? Not in a development build, in Flatpak (Flatpak
-/// updates it) and on Linux outside AppImage and deb (run from a copy of the binary).
+/// Installed from the Microsoft Store (MSIX package): the Store updates it and the app must not
+/// offer its own updates or downloads.
+pub fn store_managed() -> bool {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
+        use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
+        let mut len = 0u32;
+        // only asks for the length: a packaged process gets ERROR_INSUFFICIENT_BUFFER
+        let result = unsafe { GetCurrentPackageFullName(&mut len, None) };
+        return result != APPMODEL_ERROR_NO_PACKAGE;
+    }
+    #[allow(unreachable_code)]
+    false
+}
+
+/// Can this installation update itself? Not in a development build, in a Store package (the Store
+/// updates it), in Flatpak (Flatpak updates it) and on Linux outside AppImage and deb (run from a
+/// copy of the binary).
 pub fn supported() -> bool {
-    if cfg!(dev) {
+    if cfg!(dev) || store_managed() {
         return false;
     }
     #[cfg(target_os = "linux")]
