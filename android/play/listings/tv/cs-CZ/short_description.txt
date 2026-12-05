@@ -1,0 +1,1 @@
+Vlastní knihovna filmů a seriálů na velké obrazovce. Potřebuje server Kinovna.

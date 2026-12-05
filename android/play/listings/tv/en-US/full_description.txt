@@ -1,0 +1,22 @@
+Kinovna for Android TV and Google TV brings your own media library to the big screen. Kinovna is a media server you run yourself at home or on your own server; your films and series stay on your disks and the TV plays them from your server, in full quality.
+
+Important: Kinovna needs a Kinovna server. The app does not contain or offer any content: it plays only videos from the server you sign in to. More at kinovna.com.
+
+EASY SIGN-IN
+Sign in with a short code shown on the TV (or a QR code) and confirm it on your phone or computer. No typing passwords with a remote.
+
+PLAYED AS IT IS
+• Direct play whenever your TV can decode the file, including 4K, HEVC, 10-bit, HDR, DTS and TrueHD (built-in software decoders)
+• When only the container or audio does not fit, the server remuxes or converts just the audio; the picture is never re-encoded
+• All audio and subtitle tracks, external subtitles and adjustable subtitle look, right in the player
+
+MADE FOR THE REMOTE
+• Browse movies and series with the D-pad
+• Several versions of one title, each with its own tracks
+• "Continue watching" on the Google TV home screen
+• Profiles for the whole household, age limits set on the server
+
+PRIVATE BY DESIGN
+No ads, no analytics, no tracking. The app talks only to the server you choose.
+
+Kinovna is open source (AGPL-3.0): github.com/Kinovna

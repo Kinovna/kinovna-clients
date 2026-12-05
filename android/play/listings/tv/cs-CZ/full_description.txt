@@ -1,0 +1,22 @@
+Kinovna pro Android TV a Google TV přináší vaši vlastní knihovnu na velkou obrazovku. Kinovna je mediální server, který provozujete sami doma nebo na vlastním serveru; filmy a seriály zůstávají na vašich discích a televize je přehrává z vašeho serveru v plné kvalitě.
+
+Důležité: Kinovna potřebuje server Kinovna. Aplikace neobsahuje ani nenabízí žádný obsah: přehrává jen videa ze serveru, ke kterému se přihlásíte. Více na kinovna.com.
+
+SNADNÉ PŘIHLÁŠENÍ
+Přihlaste se krátkým kódem zobrazeným na televizi (nebo QR kódem) a potvrďte ho v telefonu či počítači. Žádné psaní hesla ovladačem.
+
+PŘEHRÁVÁ, JAK TO JE
+• Přímé přehrávání, kdykoli to televize zvládne, včetně 4K, HEVC, 10 bitů, HDR, DTS a TrueHD (vestavěné softwarové dekodéry)
+• Když nesedí jen kontejner nebo zvuk, server přebalí soubor nebo převede jen zvuk; obraz se nikdy nepřekódovává
+• Všechny zvukové stopy a titulky, externí titulky a nastavitelný vzhled titulků přímo v přehrávači
+
+STVOŘENO PRO OVLADAČ
+• Procházení filmů a seriálů směrovými šipkami
+• Více verzí jednoho titulu, každá s vlastními stopami
+• „Pokračovat ve sledování“ na domovské obrazovce Google TV
+• Profily pro celou domácnost, věková omezení nastavená na serveru
+
+SOUKROMÍ NA PRVNÍM MÍSTĚ
+Žádné reklamy, analytika ani sledování. Aplikace komunikuje jen se serverem, který si zvolíte.
+
+Kinovna je open source (AGPL-3.0): github.com/Kinovna

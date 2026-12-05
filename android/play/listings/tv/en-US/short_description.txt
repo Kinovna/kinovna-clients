@@ -1,0 +1,1 @@
+Your own movie and series library on the big screen. Needs a Kinovna server.
