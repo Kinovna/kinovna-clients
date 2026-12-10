@@ -144,6 +144,10 @@ private fun TvDetailHeader(
     var chooseVersion by rememberSaveable { mutableStateOf(false) }
     var addToList by rememberSaveable { mutableStateOf(false) }
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    // After resetting progress its button disappears and focus would fall into the side menu (#54):
+    // it moves to the neighbouring "Mark as watched" once the button is gone.
+    val watchedFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    var refocusWatched by remember { mutableStateOf(false) }
     Column(Modifier.widthIn(max = 900.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         ItemFormat.seriesTrail(context, item)?.let { TvSeriesTrail(it, onOpenItem) }
         if (item.kind == ItemFormat.KIND_EPISODE) {
@@ -185,11 +189,19 @@ private fun TvDetailHeader(
             TvButton(
                 stringResource(if (watched) R.string.detail_mark_unwatched else R.string.detail_mark_watched),
                 { viewModel.setWatched(watched = !watched) },
+                Modifier.focusRequester(watchedFocus),
                 icon = if (watched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
                 primary = false,
             )
             // Reset progress: only for in-progress titles (watched ones are reset by "Mark as unwatched").
-            if (data?.started == true && !watched) {
+            val canReset = data?.started == true && !watched
+            LaunchedEffect(refocusWatched, canReset) {
+                if (refocusWatched && !canReset) {
+                    watchedFocus.requestFocus()
+                    refocusWatched = false
+                }
+            }
+            if (canReset) {
                 TvButton(stringResource(R.string.detail_reset_progress), { confirmReset = true }, icon = Icons.Rounded.RestartAlt, primary = false)
             }
             val favorite = data?.favorite == true
@@ -211,6 +223,7 @@ private fun TvDetailHeader(
             confirmLabel = stringResource(R.string.detail_reset_progress),
             onConfirm = {
                 confirmReset = false
+                refocusWatched = true
                 viewModel.resetProgress()
             },
             onDismiss = { confirmReset = false },

@@ -125,12 +125,13 @@ val generateApi = tasks.register<GenerateTask>("generateKinovnaApi") {
     modelPackage.set("cz.kinovna.api.model")
     library.set("jvm-retrofit2")
     cleanupOutput.set(true)
-    // PairPollResponse is a oneOf (pending | approved + tokens), the generator merges it into a single class
-    // with required tokens. The client reads it as a JsonObject and decodes the approved variant
-    // into the generated TokenResponse.
+    // PairPollResponse and RegisterResponse are a oneOf (pending | approved/active + tokens), the generator merges
+    // them into a single class with required tokens. The client reads them as a JsonObject and decodes the
+    // approved variant into the generated TokenResponse.
     schemaMappings.set(
         mapOf(
             "PairPollResponse" to "kotlinx.serialization.json.JsonObject",
+            "RegisterResponse" to "kotlinx.serialization.json.JsonObject",
             "KinovnaJsonObject" to "kotlinx.serialization.json.JsonObject",
             "KinovnaJsonElement" to "kotlinx.serialization.json.JsonElement",
         ),

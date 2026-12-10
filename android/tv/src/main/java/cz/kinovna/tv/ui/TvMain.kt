@@ -179,10 +179,17 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                                     backToContent()
                                     return@NavigationDrawerItem
                                 }
-                                nav.navigate(section.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
+                                // Home and the section the user is already in (on a detail, person…) go back to the
+                                // section's main screen. Navigating with restoreState would bring the detail back:
+                                // popUpTo(start) { saveState } stores the popped screens under Home itself (#57).
+                                val toRoot = (section == TvSection.Home || section == selected) &&
+                                    nav.popBackStack(section.route, inclusive = false)
+                                if (!toRoot) {
+                                    nav.navigate(section.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                                 focusContent++
                             },
