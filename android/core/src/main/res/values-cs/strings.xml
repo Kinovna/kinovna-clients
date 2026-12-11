@@ -67,6 +67,9 @@
     <string name="signed_out_token_reused">Z bezpečnostních důvodů jste byli odhlášeni. Přihlaste se prosím znovu.</string>
     <string name="signed_out_expired">Přihlášení vypršelo. Přihlaste se prosím znovu.</string>
     <string name="nav_home">Domů</string>
+    <string name="app_exit_title">Ukončit Kinovnu?</string>
+    <string name="app_exit_text">Aplikace se zavře. Pro návrat zpět stiskněte Zpět nebo Zrušit.</string>
+    <string name="app_exit_action">Ukončit</string>
     <string name="nav_profile">Profil</string>
     <string name="profile_pair_tv">Spárovat TV</string>
     <string name="profile_signed_in_as">Přihlášen(a) jako</string>

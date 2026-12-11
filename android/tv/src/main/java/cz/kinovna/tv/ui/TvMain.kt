@@ -120,7 +120,7 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
     // Back like Netflix / Google TV:
     // - in the content of a main screen (Home, Library…) it opens the menu,
     // - in the menu it closes it (focus back to the content),
-    // - in the menu on Home it closes the app (system Back).
+    // - in the menu on Home it asks whether to close the app.
     val atRoot = route in TvSection.entries.map { it.route }
     val exitFromMenu = drawerFocused && atRoot && selected == TvSection.Home
     // Into the content (from the menu): right arrow, Back and section selection. The expanded menu covers the left edge
@@ -133,6 +133,10 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
     // menu covers the first one.
     val backToContent: () -> Unit = { if (!contentFocus.requestFocus()) toContent() }
     BackHandler(enabled = drawerFocused && !exitFromMenu) { backToContent() }
+    // Back in the menu on Home asks first: the app was often closed by accident (#53).
+    var confirmExit by remember { mutableStateOf(false) }
+    BackHandler(enabled = exitFromMenu) { confirmExit = true }
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
     BackHandler(enabled = atRoot && !drawerFocused) { requesters.getValue(selected).requestFocus() }
     // Section selection (OK) closes the menu: after the new screen renders, focus moves to the content.
     // Without this focus stays in the menu and it stays expanded over the content.
@@ -284,6 +288,15 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                 )
             }
             }
+        }
+        if (confirmExit) {
+            TvConfirmDialog(
+                title = stringResource(R.string.app_exit_title),
+                text = stringResource(R.string.app_exit_text),
+                confirmLabel = stringResource(R.string.app_exit_action),
+                onConfirm = { activity?.finish() },
+                onDismiss = { confirmExit = false },
+            )
         }
     }
 }

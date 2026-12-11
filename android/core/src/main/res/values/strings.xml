@@ -78,6 +78,9 @@
     <string name="signed_out_token_reused">You were signed out for security reasons. Please sign in again.</string>
     <string name="signed_out_expired">Your session has expired. Please sign in again.</string>
     <string name="nav_home">Home</string>
+    <string name="app_exit_title">Exit Kinovna?</string>
+    <string name="app_exit_text">The app closes. Press Back again or choose Cancel to stay.</string>
+    <string name="app_exit_action">Exit</string>
     <string name="nav_profile">Profile</string>
     <string name="profile_pair_tv">Pair TV</string>
     <string name="profile_signed_in_as">Signed in as</string>
