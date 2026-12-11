@@ -50,6 +50,8 @@ public final class Session {
         do {
             try await refresh()
             let me: MeResponse = try await call("GET", "/api/v1/me")
+            // every launch asks "Who's watching?" (decided before content shows so it does not flash)
+            await askForProfile()
             state = .signedIn(me.user)
             loadUserSettings()
         } catch {
@@ -134,7 +136,7 @@ public final class Session {
 
     // MARK: - Profiles and parental lock
 
-    /// Show the "Who's watching?" profile picker instead of content: after signing in to an account with several profiles
+    /// Show the "Who's watching?" profile picker instead of content: on launch and after signing in to an account with several profiles
     /// and from Profile (Switch profile). Choosing a profile turns it off again.
     public var choosingProfile = false
 
@@ -442,9 +444,14 @@ public final class Session {
     private func signIn(_ tokens: TokenResponse) async {
         accessToken = tokens.accessToken
         storeRefresh(tokens.refreshToken)
+        await askForProfile()
+        apply(tokens)
+    }
+
+    /// Shows the profile picker when the account has more than one profile (on error: not).
+    private func askForProfile() async {
         let profileCount = (try? await profiles())?.profiles.count ?? 0
         choosingProfile = profileCount > 1
-        apply(tokens)
     }
 
     /// Stores tokens and the signed-in user (sign-in, profile switch).

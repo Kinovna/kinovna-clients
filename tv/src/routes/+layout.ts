@@ -1,12 +1,15 @@
 import { systemLanguage } from '#lib/i18n.ts';
 import { app, route, routePath } from '#lib/app.svelte.ts';
 import { ensureSubtitleStyle } from '#lib/subtitle-style.svelte.ts';
-import { setLocale } from '@kinovna/core';
+import { loadProfiles, setLocale } from '@kinovna/core';
 import { error, redirect } from '@sveltejs/kit';
 import type { LayoutLoad } from './$types';
 
 // Packaged SPA with hash routing: everything renders on the TV (SSR is off by the router
 // type), the server only provides the API.
+
+/** "Who's watching?" is asked once per app launch. */
+let profileAsked = false;
 
 /** Guards every navigation: server chosen → server reachable → signed in. */
 export const load: LayoutLoad = async ({ url }) => {
@@ -33,6 +36,12 @@ export const load: LayoutLoad = async ({ url }) => {
 		// the user's subtitle look for the player (once per user)
 		ensureSubtitleStyle();
 		if (path === '/pair') redirect(307, route('/'));
+		// app launch of an account with more profiles: first "Who's watching?" (as after pairing)
+		if (!profileAsked) {
+			profileAsked = true;
+			const profiles = path === '/profiles' ? null : await loadProfiles(session.client).catch(() => null);
+			if (profiles && profiles.profiles.length > 1) redirect(307, route('/profiles?start'));
+		}
 	}
 	return {};
 };

@@ -98,7 +98,7 @@ class SessionRepository @Inject constructor(
 
     private val _pickProfile = MutableStateFlow(false)
 
-    /** After login or pairing an account with multiple profiles: show the "Who's watching?" picker. */
+    /** On app start, after login or pairing of an account with multiple profiles: show the "Who's watching?" picker. */
     val pickProfile: StateFlow<Boolean> = _pickProfile.asStateFlow()
 
     init {
@@ -121,6 +121,8 @@ class SessionRepository @Inject constructor(
             _state.value = SessionState.SignedOut(server.toString())
             return
         }
+        // Every app start asks who is watching (like the web after sign-in), decided before content shows so it does not flash.
+        askForProfile()
         refreshMe()
     }
 
@@ -275,7 +277,12 @@ class SessionRepository @Inject constructor(
     private suspend fun signIn(response: TokenResponse, askProfile: Boolean = false) {
         tokens.save(Tokens(response.accessToken, response.refreshToken, response.deviceId.toString()))
         // An account with multiple profiles: after login, first choose who is watching (as on the web).
-        if (askProfile) _pickProfile.value = runCatching { profiles.list().profiles.size > 1 }.getOrDefault(false)
+        if (askProfile) askForProfile()
         refreshMe()
+    }
+
+    /** Shows the profile picker when the account has more than one profile (offline or on error: not). */
+    private suspend fun askForProfile() {
+        _pickProfile.value = runCatching { profiles.list().profiles.size > 1 }.getOrDefault(false)
     }
 }

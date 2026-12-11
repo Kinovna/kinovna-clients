@@ -1,7 +1,7 @@
 <script lang="ts">
-	// "Who's watching?": the profiles of the account as big avatars. Shown after pairing when the
+	// "Who's watching?": the profiles of the account as big avatars. Shown on app launch and after pairing when the
 	// account has more profiles (`?start`) and from the Profile screen. Choosing one switches this
-	// TV to the profile and opens Home; Back after pairing keeps the current profile.
+	// TV to the profile and opens Home; Back on launch or after pairing keeps the current profile.
 	import { app, route, routeQuery } from '#lib/app.svelte.ts';
 	import AuthScreen from '#lib/components/AuthScreen.svelte';
 	import ProfileAvatar from '#lib/components/ProfileAvatar.svelte';
@@ -15,7 +15,7 @@
 	let switching = $state<string | null>(null);
 	let error = $state<string | null>(null);
 
-	/** Opened right after pairing: there is no screen to go back to. */
+	/** Opened on launch or right after pairing: there is no screen to go back to. */
 	let start = $derived(routeQuery(page.url).has('start'));
 
 	async function choose(profile: Profile, currentId: string) {
@@ -33,7 +33,7 @@
 		}
 	}
 
-	/** After pairing Back continues with the current profile (else history back, root layout). */
+	/** On launch or after pairing Back continues with the current profile (else history back, root layout). */
 	function wireBack() {
 		return onBack(() => {
 			if (!start) return false;
