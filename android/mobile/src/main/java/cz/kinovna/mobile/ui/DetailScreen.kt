@@ -477,6 +477,12 @@ private fun Episodes(content: DetailContent, viewModel: DetailViewModel, onOpenI
                     )
                 }
             }
+            val seasonWatched = content.selectedSeasonWatched
+            OutlinedButton(onClick = { viewModel.setSeasonWatched(!seasonWatched) }) {
+                Icon(if (seasonWatched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(if (seasonWatched) R.string.detail_mark_season_unwatched else R.string.detail_mark_season_watched))
+            }
         }
         if (content.episodesLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
         content.episodes.forEach { episode -> EpisodeRow(episode, viewModel) { onOpenItem(episode.id.toString()) } }

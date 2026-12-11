@@ -52,6 +52,8 @@
     <string name="detail_watched">Zhlédnuto</string>
     <string name="detail_mark_watched">Označit jako zhlédnuté</string>
     <string name="detail_mark_unwatched">Označit jako nezhlédnuté</string>
+    <string name="detail_mark_season_watched">Označit sezónu jako zhlédnutou</string>
+    <string name="detail_mark_season_unwatched">Označit sezónu jako nezhlédnutou</string>
     <string name="detail_reset_progress">Zrušit průběh</string>
     <string name="detail_reset_progress_confirm">Pozice a zhlédnuté se smažou (u seriálu nebo sezóny u všech epizod). Titul zmizí z Pokračovat ve sledování.</string>
     <string name="detail_favorite">Oblíbené</string>

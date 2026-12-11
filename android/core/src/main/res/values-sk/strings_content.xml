@@ -52,6 +52,8 @@
     <string name="detail_watched">Pozreté</string>
     <string name="detail_mark_watched">Označiť ako pozreté</string>
     <string name="detail_mark_unwatched">Označiť ako nepozreté</string>
+    <string name="detail_mark_season_watched">Označiť sériu ako pozretú</string>
+    <string name="detail_mark_season_unwatched">Označiť sériu ako nepozretú</string>
     <string name="detail_reset_progress">Zrušiť priebeh</string>
     <string name="detail_reset_progress_confirm">Pozícia a pozreté sa zmažú (pri seriáli alebo sérii pri všetkých epizódach). Titul zmizne z Pokračovať v sledovaní.</string>
     <string name="detail_favorite">Obľúbené</string>

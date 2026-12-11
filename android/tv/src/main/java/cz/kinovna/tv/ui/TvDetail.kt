@@ -288,6 +288,16 @@ private fun TvSeasons(content: DetailContent, viewModel: DetailViewModel) {
                 primary = season.id.toString() == content.selectedSeasonId,
             )
         }
+        // #49: the whole selected season at once (the header marks the whole series)
+        item(key = "season-watched") {
+            val watched = content.selectedSeasonWatched
+            TvButton(
+                stringResource(if (watched) R.string.detail_mark_season_unwatched else R.string.detail_mark_season_watched),
+                { viewModel.setSeasonWatched(!watched) },
+                icon = if (watched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
+                primary = false,
+            )
+        }
     }
 }
 

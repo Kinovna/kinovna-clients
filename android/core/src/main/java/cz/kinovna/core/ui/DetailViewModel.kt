@@ -41,6 +41,9 @@ data class DetailContent(
     val playFileId: String? get() = chosenVersionId?.takeIf { playTarget == item.id.toString() }
 
     val isSeries: Boolean get() = item.kind == ItemFormat.KIND_SERIES || item.kind == ItemFormat.KIND_SEASON
+
+    /** The selected season of a series counts as watched when none of its episodes is left. */
+    val selectedSeasonWatched: Boolean get() = seasons.firstOrNull { it.id.toString() == selectedSeasonId }?.userData?.unwatchedCount == 0L
     val canChooseVersion: Boolean get() = item.versions.size > 1
     val resumeMs: Long get() = playTarget?.let { target ->
         val data = if (target == item.id.toString()) item.userData else episodes.firstOrNull { it.id.toString() == target }?.userData
@@ -149,6 +152,15 @@ class DetailViewModel @Inject constructor(
     }
 
     fun setWatched(itemId: String = id, watched: Boolean) = act { library.setWatched(itemId, watched) }
+
+    /** Marks the selected season of a series (un)watched; the detail reloads (episode marks, counts). */
+    fun setSeasonWatched(watched: Boolean) {
+        val season = _state.value.valueOrNull?.selectedSeasonId ?: return
+        act {
+            library.setWatched(season, watched)
+            refresh(silent = true)
+        }
+    }
 
     /** Reset progress: deletes positions and watched state (for a series and season of all episodes), the title disappears from Continue watching. */
     fun resetProgress(itemId: String = id) = act { library.resetProgress(itemId) }
