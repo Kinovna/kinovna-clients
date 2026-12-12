@@ -290,7 +290,8 @@ jobs:
           git -C clients checkout -- scripts/build-linux-desktop.sh
           # D:/work/... → /mnt/d/work/...
           wsl_path() { local p; p=$(cygpath -m "$1"); echo "/mnt/$(echo "${p:0:1}" | tr A-Z a-z)${p:2}"; }
-          mkdir -p out
+          # the runner workspace persists between runs: start from an empty out/ or old packages ride along
+          rm -rf out && mkdir -p out
           # wsl.exe from Git Bash: no MSYS path conversion; AppImage without FUSE (extracted and run)
           # key for update signatures passed into WSL via WSLENV (not on the command line)
           export WSLENV=TAURI_SIGNING_PRIVATE_KEY/u
@@ -384,6 +385,10 @@ jobs:
     env:
       RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
     steps:
+      # the self-hosted runner keeps its workspace between runs: without this, every earlier
+      # release's packages in out/ would be uploaded again
+      - name: Clean workspace
+        run: rm -rf out repo notes.md
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -391,6 +396,12 @@ jobs:
       # AAB and R8 mapping belong only in Google Play, the MSIX only in the Microsoft Store
       - name: Without store-only files
         run: rm -f out/*.aab out/*-mapping.txt out/*.msix
+      # safety net: only this version's packages may be published
+      - name: Only this version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          stale=$(find out -maxdepth 1 -type f ! -name "*-$version[-.]*" ! -name latest.json)
+          if [ -n "$stale" ]; then echo "::error::Packages of another version in out/:"; echo "$stale"; exit 1; fi
       # release notes (same for the private and public repo and the local release)
       - uses: actions/checkout@v4
         with:
