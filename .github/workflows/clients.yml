@@ -436,3 +436,28 @@ jobs:
           name: Kinovna ${{ github.ref_name }}
           files: out/*
           body_path: notes.md
+      # Published release may contain only this version: removes anything else (e.g. left over from an
+      # earlier run of the same tag) and fails if the release is still not clean or a package is missing.
+      - name: Verify published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          expected=$(ls out | sort)
+          check() { # repo token
+            local repo=$1 bad
+            for pass in prune verify; do
+              GH_TOKEN=$2 gh release view "$GITHUB_REF_NAME" -R "$repo" --json assets -q '.assets[].name' | sort > assets.txt
+              bad=$(grep -v -E -- "-${version//./\\.}[-.]|^latest\.json$" assets.txt || true)
+              if [ -n "$bad" ] && [ $pass = prune ]; then
+                echo "$bad" | while read -r a; do GH_TOKEN=$2 gh release delete-asset "$GITHUB_REF_NAME" "$a" -R "$repo" -y; echo "removed $repo: $a"; done
+              elif [ -n "$bad" ]; then
+                echo "::error::$repo $GITHUB_REF_NAME still has other versions:"; echo "$bad"; return 1
+              fi
+            done
+            missing=$(comm -23 <(echo "$expected") assets.txt)
+            [ -z "$missing" ] || { echo "::error::$repo $GITHUB_REF_NAME is missing:"; echo "$missing"; return 1; }
+            echo "$repo $GITHUB_REF_NAME OK ($(wc -l < assets.txt) files)"
+          }
+          check "$GITHUB_REPOSITORY" "$GH_TOKEN" || exit 1
+          if [ -n "$RELEASES_TOKEN" ]; then check Kinovna/kinovna-releases "$RELEASES_TOKEN" || exit 1; fi
