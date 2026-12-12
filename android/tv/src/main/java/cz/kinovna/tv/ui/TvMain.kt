@@ -81,6 +81,21 @@ private enum class TvSection(val route: String, val icon: ImageVector, val label
 }
 
 private const val ROUTE_ITEM = "item/{${DetailViewModel.ARG_ID}}"
+
+/**
+ * Back to a clean Home: pops to Home when it is in the history, otherwise (the history began with a deep link)
+ * replaces the history with a fresh Home. Never restores saved screens: the details saved under Home
+ * (popUpTo(start) { saveState } of the other sections) would come back instead of Home, e.g. the series
+ * after watching its episodes.
+ */
+private fun androidx.navigation.NavController.toHome() {
+    if (popBackStack(TvSection.Home.route, inclusive = false)) return
+    clearBackStack(TvSection.Home.route)
+    navigate(TvSection.Home.route) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
+    }
+}
 private const val ROUTE_PROFILES = "profiles"
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -94,10 +109,17 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
         return
     }
     val nav = rememberNavController()
-    // Deep links received at runtime (Watch Next, links).
+    // Deep links received at runtime (Watch Next, links). They open on top of Home: handleDeepLink in a running
+    // activity replaces the whole history with the target alone, and Home in the menu then had no Home to return to.
     androidx.compose.runtime.LaunchedEffect(nav) {
         cz.kinovna.core.ui.DeepLinks.intents.collect { intent ->
-            nav.handleDeepLink(intent)
+            val uri = intent.data
+            if (uri != null && nav.graph.hasDeepLink(uri)) {
+                nav.toHome()
+                nav.navigate(uri)
+            } else {
+                nav.handleDeepLink(intent)
+            }
             cz.kinovna.core.ui.DeepLinks.consumed()
         }
     }
@@ -186,8 +208,14 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                                 // Home and the section the user is already in (on a detail, person…) go back to the
                                 // section's main screen. Navigating with restoreState would bring the detail back:
                                 // popUpTo(start) { saveState } stores the popped screens under Home itself (#57).
-                                val toRoot = (section == TvSection.Home || section == selected) &&
-                                    nav.popBackStack(section.route, inclusive = false)
+                                val toRoot = when (section) {
+                                    TvSection.Home -> {
+                                        nav.toHome()
+                                        true
+                                    }
+                                    selected -> nav.popBackStack(section.route, inclusive = false)
+                                    else -> false
+                                }
                                 if (!toRoot) {
                                     nav.navigate(section.route) {
                                         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
