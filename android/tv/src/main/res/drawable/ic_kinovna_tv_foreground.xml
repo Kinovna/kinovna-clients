@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV icon foreground: the Kinovna clapperboard with "TV" next to the play button (108dp, 66dp safe zone). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F5B731"
+        android:pathData="M34,40h40a4,4 0,0 1,4 4v26a4,4 0,0 1,-4 4h-40a4,4 0,0 1,-4 -4v-26a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#F5B731"
+        android:pathData="M31,31.5l42,-7.4a2,2 0,0 1,2.3 1.6l0.9,5.1 -46.2,8.1 -0.9,-5.1a2,2 0,0 1,1.9 -2.3z" />
+    <path
+        android:fillColor="#0B0B0F"
+        android:pathData="M35,49.5v15l12,-7.5z" />
+    <path
+        android:fillColor="#0B0B0F"
+        android:pathData="M60.55 50.15L60.55 52.65L56.66 52.65L56.66 63.80L53.57 63.80L53.57 52.65L49.70 52.65L49.70 50.15M70.54 50.15L73.76 50.15L69.05 63.80L65.57 63.80L60.92 50.15L64.23 50.15L67.08 59.65Q67.31 60.42 67.36 61.01L67.41 61.01Q67.48 60.37 67.71 59.61" />
+</vector>
