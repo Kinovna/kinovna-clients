@@ -195,6 +195,42 @@ fun rememberInitialFocus(key: Any? = Unit): FocusRequester {
     return requester
 }
 
+/**
+ * Focus return in a grid of titles (Library, List): remembers the title with focus and after returning
+ * from the detail puts focus back on it, instead of the first title (#64). The target is taken once on
+ * entering the screen and used once, so a card scrolled back into view does not take the focus again.
+ */
+class TvFocusReturn internal constructor(private val last: androidx.compose.runtime.MutableState<String?>) {
+    private var target: String? = last.value
+
+    /** Focus is going back to one of [keys]: the first title must not take the initial focus. */
+    fun pending(keys: List<String>): Boolean = target != null && target in keys
+
+    /** New content (filter, sort): no return, the initial focus applies. */
+    fun cancel() {
+        target = null
+    }
+
+    /** Modifier of the card with [key] (on the focusable card). */
+    @Composable
+    fun card(key: String): Modifier {
+        val requester = remember { FocusRequester() }
+        if (key == target) {
+            LaunchedEffect(Unit) {
+                runCatching { requester.requestFocus() }
+                target = null
+            }
+        }
+        return Modifier.focusRequester(requester).onFocusChanged { if (it.isFocused) last.value = key }
+    }
+}
+
+@Composable
+fun rememberTvFocusReturn(): TvFocusReturn {
+    val last = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    return remember { TvFocusReturn(last) }
+}
+
 /** Frame of a custom dialog for TV (same look for all dialogs): title and content. */
 @Composable
 fun TvDialogFrame(

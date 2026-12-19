@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -150,8 +151,10 @@ fun TvHomeScreen(onOpenItem: (String) -> Unit, onOpenLink: (HomeLink) -> Unit, v
                     Text(stringResource(R.string.home_empty_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                val available = maxHeight
                 Column(Modifier.fillMaxSize()) {
-                    HeroText(hero, Modifier.padding(start = 48.dp, top = 36.dp, end = 48.dp).height(236.dp))
+                    HeroText(hero, Modifier.padding(start = 48.dp, top = HERO_TOP, end = 48.dp).height(heroHeight(available, home.blocks)))
                     val rowSpec = LocalBringIntoViewSpec.current
                     val pinRows = rememberPinToTopSpec(ROW_TITLE_SPACE)
                     // Rows scroll whole: the row with focus aligns to the top under the hero (horizontally the default behavior stays).
@@ -180,6 +183,7 @@ fun TvHomeScreen(onOpenItem: (String) -> Unit, onOpenLink: (HomeLink) -> Unit, v
                     }
                     }
                 }
+                }
             }
         }
     }
@@ -187,6 +191,25 @@ fun TvHomeScreen(onOpenItem: (String) -> Unit, onOpenLink: (HomeLink) -> Unit, v
 
 /** Space above the card for the row title (the card aligns below it). */
 private val ROW_TITLE_SPACE = 64.dp
+
+private val HERO_TOP = 36.dp
+private val HERO_MAX = 236.dp
+private val HERO_MIN = 120.dp
+
+/**
+ * Hero height so that the row with focus fits below it whole, including the labels under the cards (#65): on a
+ * 540dp-tall TV a poster row was cut off below the title. The row needs the title space, the card (enlarged
+ * on focus) and two label lines (they grow with the system font size).
+ */
+@Composable
+private fun heroHeight(available: Dp, blocks: List<HomeBlock>): Dp {
+    val poster = blocks.any { it is HomeBlock.Grid || (it is HomeBlock.Row && it.style != HomeBlock.RowStyle.LANDSCAPE) }
+    val card = if (poster) 128.dp * 1.5f else 232.dp * 9f / 16f
+    val typography = MaterialTheme.typography
+    val labels = with(LocalDensity.current) { typography.titleSmall.lineHeight.toDp() + typography.bodySmall.lineHeight.toDp() }
+    val row = ROW_TITLE_SPACE + card * 1.08f + 8.dp + labels + 16.dp
+    return (available - HERO_TOP - row).coerceIn(HERO_MIN, HERO_MAX)
+}
 
 
 @Composable
@@ -201,7 +224,8 @@ private fun HeroText(item: ItemSummaryDto?, modifier: Modifier) {
         if (text.subtitle.isNotEmpty()) Text(text.subtitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (item.badges.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { item.badges.take(5).forEach { TvTag(it) } }
         if (overview != null) {
-            Text(overview, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            // the hero height follows the screen: the description takes what is left (ellipsis on the last line that fits)
+            Text(overview, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         }
     }
 }
@@ -338,6 +362,9 @@ fun TvLibraryScreen(onOpenItem: (String) -> Unit, viewModel: LibraryViewModel = 
     val typing = searchFocused && searchEdited
     // First title: initial focus and the target of the down arrow from search (otherwise it would hit the nearest, the second title)
     val firstItem = remember { FocusRequester() }
+    // After returning from the detail: focus on the title it was opened from, the grid where it was (#64).
+    val focusReturn = rememberTvFocusReturn()
+    var shownFirst by rememberSaveable { mutableStateOf<String?>(null) }
     val hasItems = (state as? cz.kinovna.core.ui.Load.Ready)?.value?.items?.isNotEmpty() == true
     // Filters in a side panel; the number of active ones right on the button. Sort and direction in one
     // button ("Title · A–Z"), chosen in the side panel.
@@ -407,7 +434,16 @@ fun TvLibraryScreen(onOpenItem: (String) -> Unit, viewModel: LibraryViewModel = 
                 val grid = rememberLazyGridState()
                 // New sort / filter (a different first title): back to the start, otherwise the grid would stay
                 // at the title that was visible before, somewhere in the middle of the new order.
-                androidx.compose.runtime.LaunchedEffect(page.items.firstOrNull()?.id) { grid.scrollToItem(0) }
+                // The grid state is restored after returning from the detail, so only a really new first title counts.
+                val firstId = page.items.first().id.toString()
+                LaunchedEffect(firstId) {
+                    if (shownFirst != null && shownFirst != firstId) {
+                        focusReturn.cancel()
+                        grid.scrollToItem(0)
+                    }
+                    shownFirst = firstId
+                }
+                val keys = page.items.map { it.id.toString() }
                 val nearEnd by remember {
                     derivedStateOf { (grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= grid.layoutInfo.totalItemsCount - 14 }
                 }
@@ -427,9 +463,12 @@ fun TvLibraryScreen(onOpenItem: (String) -> Unit, viewModel: LibraryViewModel = 
                             val first = item == page.items.first()
                             if (first) {
                                 val isTyping by androidx.compose.runtime.rememberUpdatedState(typing)
-                                LaunchedEffect(filter.copy(query = "")) { if (!isTyping) runCatching { firstItem.requestFocus() } }
+                                LaunchedEffect(filter.copy(query = "")) {
+                                    if (!isTyping && !focusReturn.pending(keys)) runCatching { firstItem.requestFocus() }
+                                }
                             }
-                            TvPosterCard(item, { onOpenItem(item.id.toString()) }, if (first) Modifier.focusRequester(firstItem) else Modifier)
+                            val card = focusReturn.card(item.id.toString())
+                            TvPosterCard(item, { onOpenItem(item.id.toString()) }, if (first) card.focusRequester(firstItem) else card)
                         }
                     }
                 }
@@ -585,6 +624,7 @@ private fun listIcon(list: ListDto): ImageVector = when (list.kind) {
 fun TvListDetailScreen(onOpenItem: (String) -> Unit, viewModel: ListDetailViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val focusReturn = rememberTvFocusReturn()
     Column(Modifier.fillMaxSize().padding(start = 48.dp, end = 48.dp, top = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         TvLoad(state, onRetry = { viewModel.refresh() }) { detail ->
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -592,6 +632,8 @@ fun TvListDetailScreen(onOpenItem: (String) -> Unit, viewModel: ListDetailViewMo
                 if (detail.items.isEmpty()) {
                     Text(stringResource(R.string.lists_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
+                    // initial focus on the first title, unless it goes back to the one opened before (#64)
+                    val focusFirst = remember { !focusReturn.pending(detail.items.map { it.id.toString() }) }
                     TvPinnedScroll {
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(128.dp),
@@ -601,9 +643,10 @@ fun TvListDetailScreen(onOpenItem: (String) -> Unit, viewModel: ListDetailViewMo
                             modifier = Modifier.fillMaxHeight(),
                         ) {
                             items(detail.items, key = { it.id.toString() }) { item ->
-                                val first = detail.items.first() == item
+                                val first = detail.items.first() == item && focusFirst
                                 val focus = if (first) rememberInitialFocus(detail.list.id) else null
-                                TvPosterCard(item, { onOpenItem(item.id.toString()) }, if (focus != null) Modifier.focusRequester(focus) else Modifier)
+                                val card = focusReturn.card(item.id.toString())
+                                TvPosterCard(item, { onOpenItem(item.id.toString()) }, if (focus != null) card.focusRequester(focus) else card)
                             }
                         }
                     }
