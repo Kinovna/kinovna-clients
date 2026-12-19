@@ -16,8 +16,8 @@ android {
         applicationId = "cz.kinovna.tv"
         minSdk = 26
         targetSdk = 36
-        versionCode = 130
-        versionName = "0.1.30"
+        versionCode = 131
+        versionName = "0.1.31"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
