@@ -61,15 +61,25 @@ import cz.kinovna.core.ui.PinViewModel
 import cz.kinovna.core.ui.ProfilesViewModel
 import cz.kinovna.core.ui.color
 
-/** Round profile avatar: color and the initial of the name. */
+/** Round profile avatar: the profile picture (#63), otherwise color and the initial of the name. */
 @Composable
-fun ProfileAvatar(name: String, color: Long, size: Dp, modifier: Modifier = Modifier) {
+fun ProfileAvatar(name: String, color: Long, size: Dp, modifier: Modifier = Modifier, avatarUrl: String? = null) {
     Box(
         modifier
             .size(size)
             .background(Color(color), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
+        val url = imageUrl(avatarUrl, (size.value * 3).toInt())
+        if (url != null) {
+            coil3.compose.AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(CircleShape),
+            )
+            return@Box
+        }
         Text(
             ProfileColors.initial(name),
             color = Color.White,
@@ -140,6 +150,7 @@ fun ProfilePickerScreen(onDone: () -> Unit, onBack: (() -> Unit)? = null, viewMo
                                     Modifier
                                         .border(3.dp, if (current) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
                                         .padding(6.dp),
+                                    avatarUrl = profile.avatarUrl,
                                 )
                                 if (switching == profile.id.toString()) CircularProgressIndicator(Modifier.size(40.dp), color = Color.White)
                             }

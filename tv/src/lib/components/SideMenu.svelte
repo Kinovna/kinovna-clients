@@ -4,7 +4,7 @@
 		label: string;
 		icon: typeof import('@lucide/svelte').House;
 		/** Shown instead of the icon (the profile entry: the current profile's avatar). */
-		avatar?: { id: string; name: string; avatar_color?: string | null } | null;
+		avatar?: { id: string; name: string; avatar_color?: string | null; avatar_url?: string | null } | null;
 	}
 </script>
 

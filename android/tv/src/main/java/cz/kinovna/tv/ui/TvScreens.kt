@@ -247,7 +247,7 @@ fun TvProfileScreen(
             modifier = Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TvProfileAvatar(me.user.displayName, cz.kinovna.core.session.ProfileColors.of(me.user.id.toString(), me.user.avatarColor), 64.dp)
+                TvProfileAvatar(me.user.displayName, cz.kinovna.core.session.ProfileColors.of(me.user.id.toString(), me.user.avatarColor), 64.dp, avatarUrl = me.user.avatarUrl)
                 Spacer(Modifier.size(20.dp))
                 Text(me.user.displayName, style = MaterialTheme.typography.displaySmall)
             }

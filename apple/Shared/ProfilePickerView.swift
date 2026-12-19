@@ -139,7 +139,7 @@ private struct ProfileButtonStyle: ButtonStyle {
     }
 }
 
-/// Round profile avatar: profile color and the initial letter of the name.
+/// Round profile avatar: the profile picture (#63), otherwise profile color and the initial letter of the name.
 struct ProfileAvatar: View {
     let profile: AccountProfile
     var size: CGFloat = 36
@@ -150,9 +150,14 @@ struct ProfileAvatar: View {
             .fill(Color(red: rgb.red, green: rgb.green, blue: rgb.blue))
             .frame(width: size, height: size)
             .overlay {
-                Text(verbatim: profile.initial)
-                    .font(.system(size: size * 0.45, weight: .semibold))
-                    .foregroundStyle(.white)
+                if let avatarUrl = profile.avatarUrl {
+                    RemoteImage(path: avatarUrl, width: Int(size * 3), placeholder: "person.fill")
+                        .clipShape(Circle())
+                } else {
+                    Text(verbatim: profile.initial)
+                        .font(.system(size: size * 0.45, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
             }
             .accessibilityHidden(true)
     }

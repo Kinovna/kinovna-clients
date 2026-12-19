@@ -47,6 +47,8 @@ public struct AccountProfile: Decodable, Sendable, Hashable, Identifiable {
     public let name: String
     /// Avatar color `#rrggbb`, `nil` = derived from the id.
     public let avatarColor: String?
+    /// Profile picture (relative server path), `nil` = the color circle with the initial.
+    public let avatarUrl: String?
     /// Account owner.
     public let owner: Bool
     /// The profile has content restrictions (parental lock).
@@ -56,6 +58,7 @@ public struct AccountProfile: Decodable, Sendable, Hashable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case id, name, owner, restricted, restriction
         case avatarColor = "avatar_color"
+        case avatarUrl = "avatar_url"
     }
 
     public init(from decoder: Decoder) throws {
@@ -63,6 +66,7 @@ public struct AccountProfile: Decodable, Sendable, Hashable, Identifiable {
         id = try c.decode(String.self, forKey: .id)
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
         avatarColor = try c.decodeIfPresent(String.self, forKey: .avatarColor)
+        avatarUrl = try c.decodeIfPresent(String.self, forKey: .avatarUrl)
         owner = try c.decodeIfPresent(Bool.self, forKey: .owner) ?? false
         restricted = try c.decodeIfPresent(Bool.self, forKey: .restricted) ?? false
         restriction = try c.decodeIfPresent(ProfileRestriction.self, forKey: .restriction) ?? ProfileRestriction()

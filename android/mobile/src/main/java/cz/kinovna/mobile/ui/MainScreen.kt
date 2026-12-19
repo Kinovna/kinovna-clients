@@ -327,7 +327,7 @@ private fun ProfileScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ProfileAvatar(me.user.displayName, ProfileColors.of(me.user.id.toString(), me.user.avatarColor), 56.dp)
+            ProfileAvatar(me.user.displayName, ProfileColors.of(me.user.id.toString(), me.user.avatarColor), 56.dp, avatarUrl = me.user.avatarUrl)
             Spacer(Modifier.size(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.profile_signed_in_as), color = MaterialTheme.colorScheme.onSurfaceVariant)

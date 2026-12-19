@@ -20,7 +20,7 @@
 		{ path: '/series', label: t('nav.series'), icon: Tv },
 		{ path: '/library', label: t('nav.library'), icon: LibraryBig },
 		{ path: '/lists', label: t('nav.lists'), icon: ListVideo },
-		{ path: '/profile', label: user?.display_name ?? t('nav.profile'), icon: UserRound, avatar: user && { id: user.id, name: user.display_name, avatar_color: user.avatar_color } }
+		{ path: '/profile', label: user?.display_name ?? t('nav.profile'), icon: UserRound, avatar: user && { id: user.id, name: user.display_name, avatar_color: user.avatar_color, avatar_url: user.avatar_url } }
 	]);
 	const SECTIONS = ['/', '/movies', '/series', '/library', '/lists', '/profile'];
 

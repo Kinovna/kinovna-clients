@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -60,18 +61,28 @@ import cz.kinovna.core.ui.PinViewModel
 import cz.kinovna.core.ui.ProfilesViewModel
 import cz.kinovna.core.ui.color
 
-/** Profile initial in a circle (avatar content). */
+/** Avatar content in a circle: the profile picture (#63), otherwise the initial of the name. */
 @Composable
-private fun AvatarInitial(name: String, size: Dp) {
+private fun AvatarInitial(name: String, size: Dp, avatarUrl: String? = null) {
+    val url = cz.kinovna.core.content.ImageUrls.resolve(LocalServer.current, avatarUrl, (size.value * 2).toInt())
+    if (url != null) {
+        coil3.compose.AsyncImage(
+            model = url,
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().clip(CircleShape),
+        )
+        return
+    }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(ProfileColors.initial(name), color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.42f).sp)
     }
 }
 
-/** Round profile avatar (color and initial), e.g. in Profile. */
+/** Round profile avatar (picture, otherwise color and initial), e.g. in Profile. */
 @Composable
-fun TvProfileAvatar(name: String, color: Long, size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).background(Color(color), CircleShape)) { AvatarInitial(name, size) }
+fun TvProfileAvatar(name: String, color: Long, size: Dp, modifier: Modifier = Modifier, avatarUrl: String? = null) {
+    Box(modifier.size(size).background(Color(color), CircleShape)) { AvatarInitial(name, size, avatarUrl) }
 }
 
 /**
@@ -129,7 +140,7 @@ fun TvProfilePickerScreen(onDone: () -> Unit, onBack: (() -> Unit)? = null, view
                                     ),
                                     focusedBorder = Border(BorderStroke(4.dp, MaterialTheme.colorScheme.primary), shape = CircleShape),
                                 ),
-                            ) { AvatarInitial(profile.name, 120.dp) }
+                            ) { AvatarInitial(profile.name, 120.dp, profile.avatarUrl) }
                             Text(
                                 if (switching == profile.id.toString()) stringResource(R.string.server_checking) else profile.name,
                                 style = MaterialTheme.typography.titleMedium,

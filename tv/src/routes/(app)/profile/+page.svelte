@@ -49,7 +49,7 @@
 	<section class="profile" data-scroll-anchor>
 		<div class="who">
 			{#if session.user}
-				<ProfileAvatar profile={{ id: session.user.id, name: session.user.display_name, avatar_color: session.user.avatar_color }} size={120} />
+				<ProfileAvatar profile={{ id: session.user.id, name: session.user.display_name, avatar_color: session.user.avatar_color, avatar_url: session.user.avatar_url }} size={120} />
 			{/if}
 			<h1>{session.user?.display_name}</h1>
 		</div>
