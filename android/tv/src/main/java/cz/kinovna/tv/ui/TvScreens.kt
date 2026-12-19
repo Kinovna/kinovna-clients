@@ -276,6 +276,7 @@ fun TvProfileScreen(
                 TvButton(stringResource(R.string.profiles_switch), onSwitchProfile, icon = Icons.Rounded.SwitchAccount, primary = false)
                 TvButton(stringResource(R.string.profile_logout), { confirmLogout = true }, icon = Icons.AutoMirrored.Rounded.Logout, primary = false)
             }
+            TvDisplaySettings()
             TvPlaybackSettings()
             TvTrackPreferences()
             Spacer(Modifier.width(1.dp))
@@ -308,6 +309,26 @@ fun TvProfileScreen(
 }
 
 /** Local playback settings (toggles). */
+/** Text and title size on this device (#67). */
+@Composable
+private fun TvDisplaySettings(viewModel: cz.kinovna.core.ui.DisplaySettingsViewModel = hiltViewModel()) {
+    val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 24.dp)) {
+        Text(stringResource(R.string.settings_display), style = MaterialTheme.typography.titleLarge)
+        TvButton(
+            "${stringResource(R.string.settings_text_size)}: ${stringResource(prefs.textSize.label)}",
+            { viewModel.cycleTextSize() },
+            primary = false,
+        )
+        TvButton(
+            "${stringResource(R.string.settings_card_size)}: ${stringResource(prefs.cardSize.label)}",
+            { viewModel.cycleCardSize() },
+            primary = false,
+        )
+        Text(stringResource(R.string.settings_display_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @Composable
 private fun TvPlaybackSettings(viewModel: cz.kinovna.core.ui.PlaybackSettingsViewModel = hiltViewModel()) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()

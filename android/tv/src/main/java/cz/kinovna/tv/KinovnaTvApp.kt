@@ -7,6 +7,8 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import cz.kinovna.core.content.KinovnaImageLoader
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.appcompat.app.AppCompatActivity
 import cz.kinovna.api.model.Platform
 import cz.kinovna.core.device.ClientInfo
@@ -59,6 +61,9 @@ object TvModule {
 /** AppCompatActivity for the app language (AppCompatDelegate.setApplicationLocales) on Android < 13. */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+    @javax.inject.Inject
+    lateinit var display: cz.kinovna.core.ui.DisplaySettings
+
     /** Deep link into the running app (singleTask): passed to navigation. */
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
@@ -69,8 +74,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TvTheme {
-                TvRoot()
+            // text and title size from the display settings (#67); the first frame waits for them so the
+            // screen does not jump from the default size
+            val display by display.preferences.collectAsState(initial = null)
+            display?.let { prefs ->
+                TvTheme(prefs) {
+                    TvRoot()
+                }
             }
         }
     }

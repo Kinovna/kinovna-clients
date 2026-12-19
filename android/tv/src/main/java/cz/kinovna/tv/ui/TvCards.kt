@@ -156,7 +156,7 @@ fun TvPosterCard(
     item: ItemSummaryDto,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = 128.dp,
+    width: Dp = TvPosterWidth,
     badge: String? = null,
     progress: Float? = null,
     onFocused: () -> Unit = {},
@@ -176,7 +176,7 @@ fun TvLandscapeCard(
     item: ItemSummaryDto,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    width: Dp = 232.dp,
+    width: Dp = TvLandscapeWidth,
     badge: String? = null,
     progress: Float? = null,
     showBadges: Boolean = false,
@@ -201,7 +201,7 @@ fun TvLandscapeCard(
 /** Last card of the row "Show all ›" (same size as the row cards, D-pad right to the end). */
 @Composable
 fun TvShowAllCard(onClick: () -> Unit, landscape: Boolean, modifier: Modifier = Modifier) {
-    Column(Modifier.width(if (landscape) 232.dp else 128.dp)) {
+    Column(Modifier.width(if (landscape) TvLandscapeWidth else TvPosterWidth)) {
         FocusCard(onClick, {}, modifier.fillMaxWidth().aspectRatio(if (landscape) 16f / 9f else 2f / 3f)) {
             Column(
                 Modifier.align(Alignment.Center).padding(12.dp),

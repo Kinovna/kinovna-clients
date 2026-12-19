@@ -204,7 +204,7 @@ private val HERO_MIN = 120.dp
 @Composable
 private fun heroHeight(available: Dp, blocks: List<HomeBlock>): Dp {
     val poster = blocks.any { it is HomeBlock.Grid || (it is HomeBlock.Row && it.style != HomeBlock.RowStyle.LANDSCAPE) }
-    val card = if (poster) 128.dp * 1.5f else 232.dp * 9f / 16f
+    val card = if (poster) TvPosterWidth * 1.5f else TvLandscapeWidth * 9f / 16f
     val typography = MaterialTheme.typography
     val labels = with(LocalDensity.current) { typography.titleSmall.lineHeight.toDp() + typography.bodySmall.lineHeight.toDp() }
     val row = ROW_TITLE_SPACE + card * 1.08f + 8.dp + labels + 16.dp
@@ -450,10 +450,10 @@ fun TvLibraryScreen(onOpenItem: (String) -> Unit, viewModel: LibraryViewModel = 
                 LaunchedEffect(nearEnd, page.items.size) { if (nearEnd && page.hasMore) viewModel.loadMore() }
                 TvPinnedScroll {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(128.dp),
+                        columns = GridCells.Adaptive(TvPosterWidth),
                         state = grid,
                         contentPadding = PaddingValues(top = 12.dp, bottom = TV_GRID_END_SPACE),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TvGridGap),
                         verticalArrangement = Arrangement.spacedBy(28.dp),
                     ) {
                         items(page.items, key = { it.id.toString() }) { item ->
@@ -636,8 +636,8 @@ fun TvListDetailScreen(onOpenItem: (String) -> Unit, viewModel: ListDetailViewMo
                     val focusFirst = remember { !focusReturn.pending(detail.items.map { it.id.toString() }) }
                     TvPinnedScroll {
                         LazyVerticalGrid(
-                            columns = GridCells.Adaptive(128.dp),
-                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            columns = GridCells.Adaptive(TvPosterWidth),
+                            horizontalArrangement = Arrangement.spacedBy(TvGridGap),
                             verticalArrangement = Arrangement.spacedBy(28.dp),
                             contentPadding = PaddingValues(top = 12.dp, bottom = TV_GRID_END_SPACE),
                             modifier = Modifier.fillMaxHeight(),

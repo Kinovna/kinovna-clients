@@ -2,6 +2,13 @@ package cz.kinovna.tv.ui
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import cz.kinovna.core.ui.DisplayPreferences
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
@@ -42,8 +49,32 @@ private val m3Colors = m3DarkColorScheme(
     error = Color(Brand.ERROR),
 )
 
+/** Title card size step from the display settings (1 = default, #67). */
+val LocalCardScale = staticCompositionLocalOf { 1f }
+
+/** Width of a poster card (2:3) by the display settings. */
+val TvPosterWidth: Dp
+    @Composable @ReadOnlyComposable
+    get() = 128.dp * LocalCardScale.current
+
+/** Width of a landscape card (16:9) by the display settings. */
+val TvLandscapeWidth: Dp
+    @Composable @ReadOnlyComposable
+    get() = 232.dp * LocalCardScale.current
+
+/** Gap between cards in a grid: narrower with smaller cards so more of them fit. */
+val TvGridGap: Dp
+    @Composable @ReadOnlyComposable
+    get() = 24.dp * LocalCardScale.current.coerceAtMost(1f)
+
+/** Theme; [display] = text and card size from the device's display settings. */
 @Composable
-fun TvTheme(content: @Composable () -> Unit) {
+fun TvTheme(display: DisplayPreferences = DisplayPreferences(), content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * display.textSize.scale),
+        LocalCardScale provides display.cardSize.scale,
+    ) {
     M3Theme(colorScheme = m3Colors) {
         MaterialTheme(
             colorScheme = tvColors,
@@ -61,5 +92,6 @@ fun TvTheme(content: @Composable () -> Unit) {
                 content = { content() },
             )
         }
+    }
     }
 }

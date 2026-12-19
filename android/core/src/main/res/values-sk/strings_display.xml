@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display">Zobrazenie</string>
+    <string name="settings_text_size">Veľkosť písma</string>
+    <string name="settings_card_size">Veľkosť titulov</string>
+    <string name="settings_size_smallest">Najmenšia</string>
+    <string name="settings_size_smaller">Menšia</string>
+    <string name="settings_size_normal">Normálna</string>
+    <string name="settings_size_larger">Väčšia</string>
+    <string name="settings_display_hint">Platí len pre toto zariadenie. Pri menších tituloch sa ich na obrazovku zmestí viac.</string>
+</resources>
