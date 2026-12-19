@@ -34,13 +34,15 @@ if (location.origin !== window.__KINOVNA_SHELL__?.origin) {
 
 /// Links outside the app and the server (TMDB, IMDb, ČSFD, Histra…) go to the default browser: the click is
 /// captured in the page and passed to the `open_external` command (a new WebView window is disabled).
+/// Downloads (`a[download]`, the signed original of a version, #59) go there too: the WebView does not save
+/// files on every platform, the browser does (the signed link needs no sign-in).
 const EXTERNAL_LINKS: &str = r#"
 document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0) return;
     const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
     if (!link) return;
     const url = new URL(link.href, location.href);
-    const external = /^(https?|mailto):$/.test(url.protocol) && url.origin !== location.origin;
+    const external = /^(https?|mailto):$/.test(url.protocol) && (url.origin !== location.origin || link.hasAttribute('download'));
     if (!external) return;
     e.preventDefault();
     window.__TAURI_INTERNALS__?.invoke('open_external', { url: url.href });
