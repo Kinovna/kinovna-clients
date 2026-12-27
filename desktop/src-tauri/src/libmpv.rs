@@ -192,17 +192,6 @@ fn api(app: &AppHandle) -> Result<&'static Api, String> {
     .map_err(Clone::clone)
 }
 
-/// Can the app show video inside the window (libmpv is bundled or installed)?
-pub fn available(app: &AppHandle) -> bool {
-    match api(app) {
-        Ok(_) => true,
-        Err(e) => {
-            eprintln!("libmpv: {e} – video will play in a separate mpv window");
-            false
-        }
-    }
-}
-
 /// Pointer that may cross threads (AppKit and libmpv objects; who works with them and when is guarded by
 /// the comments at the usage sites).
 #[derive(Clone, Copy)]
@@ -485,7 +474,8 @@ impl Instance {
 /// Starts libmpv with the `options` (same as `--name=value` for a standalone mpv), puts the video
 /// into the main window and loads `url`. Error messages are appended to `tail`.
 pub async fn start(app: &AppHandle, options: &[(String, String)], url: &str, tail: Arc<Mutex<VecDeque<String>>>) -> Result<Instance, String> {
-    let api = api(app)?;
+    // no fallback to a separate mpv window: the UI shows why the bundled library does not load
+    let api = api(app).map_err(|e| format!("libmpv: {e}"))?;
     // SAFETY: mpv_create without arguments; NULL = out of memory.
     // straight into `Ptr`: a bare pointer would make the future non-`Send` across an `await`
     let handle = Ptr(unsafe { (api.create)() });

@@ -5,8 +5,9 @@ Desktop client: the shared web UI (`web/` in the server repository) with playbac
 - After start you enter the server address, the window then loads the UI served by the server.
 - Windows: video plays inside the app window (mpv `--wid`), the controls are the app UI.
 - macOS: video plays inside the app window too: libmpv runs in the app and draws with OpenGL
-  below the transparent page (`src/libmpv.rs`). Without libmpv (`KINOVNA_LIBMPV`, bundled
-  `mpv/libmpv.2.dylib`, Homebrew or MacPorts) it falls back to a separate mpv window.
+  below the transparent page (`src/libmpv.rs`). libmpv comes from `KINOVNA_LIBMPV`, the bundled
+  `mpv/libmpv.2.dylib`, Homebrew or MacPorts; when none loads, the player shows the error
+  (it never opens a separate mpv window).
 - Linux: mpv in a separate full-screen window (uosc + `kinovna.lua`).
 
 ## Debugging

@@ -79,7 +79,7 @@ pub fn run() {
             let shell = json!({
                 "origin": server::shell_origin(&handle),
                 "version": handle.package_info().version.to_string(),
-                "embed": mpv::embed_supported(&handle),
+                "embed": mpv::embed_supported(),
                 // updating directly from the app (update_install), otherwise just a download link
                 "updater": update::supported(),
                 // Microsoft Store install: no update banner (the Store updates the app)

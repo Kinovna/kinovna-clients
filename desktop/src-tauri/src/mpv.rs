@@ -158,14 +158,10 @@ impl Session {
 }
 
 /// Can the app show video inside the main window? Windows: mpv.exe draws into the window (`--wid`), macOS:
-/// in-process libmpv (bundled or installed), Linux not yet.
-pub fn embed_supported(#[allow(unused_variables)] app: &AppHandle) -> bool {
-    #[cfg(windows)]
-    return true;
-    #[cfg(target_os = "macos")]
-    return crate::libmpv::available(app);
-    #[cfg(not(any(windows, target_os = "macos")))]
-    return false;
+/// in-process libmpv (never a separate window: when libmpv does not load, playback reports the error),
+/// Linux not yet.
+pub fn embed_supported() -> bool {
+    cfg!(any(windows, target_os = "macos"))
 }
 
 /// Running player: a separate mpv process, or in-process libmpv in the app (macOS).
@@ -275,12 +271,10 @@ fn strip_verbatim(dir: &std::path::Path) -> PathBuf {
     }
 }
 
-/// Where mpv is usually installed. An app launched from Finder or the menu does not have the shell's `PATH`
-/// (Homebrew), so the known locations are tried explicitly.
+/// Where mpv is usually installed. An app launched from the menu does not have the shell's `PATH`,
+/// so the known locations are tried explicitly.
 const SYSTEM_MPV: &[&str] = &[
-    "/opt/homebrew/bin/mpv",
     "/usr/local/bin/mpv",
-    "/Applications/mpv.app/Contents/MacOS/mpv",
     "/usr/bin/mpv",
     "/snap/bin/mpv",
 ];
@@ -489,7 +483,9 @@ async fn spawn(
 ) -> Result<Arc<Session>, String> {
     let n = player.counter.fetch_add(1, Ordering::Relaxed);
     let ipc = ipc_path(n);
-    let display = if !options.embed || !embed_supported(app) {
+    // macOS always plays inside the window, whatever the page asks for
+    let embed = embed_supported() && (options.embed || cfg!(target_os = "macos"));
+    let display = if !embed {
         Display::Window
     } else {
         #[cfg(windows)]
