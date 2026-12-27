@@ -59,6 +59,7 @@ const en: Dictionary = {
 		commentary: 'commentary',
 		playNext: 'Play now',
 		otherVersion: 'Other version',
+		imageSubtitles: 'Picture subtitles, this TV cannot show them',
 		externalSubtitles: 'External file',
 		endedEarly: 'The stream stopped before the end of the title.'
 	},
@@ -125,6 +126,7 @@ const cs: Dictionary = {
 		commentary: 'komentář',
 		playNext: 'Přehrát hned',
 		otherVersion: 'Jiná verze',
+		imageSubtitles: 'Obrázkové titulky, tato televize je neumí zobrazit',
 		externalSubtitles: 'Externí soubor',
 		endedEarly: 'Stream skončil před koncem titulu.'
 	},
@@ -191,6 +193,7 @@ const sk: Dictionary = {
 		commentary: 'komentár',
 		playNext: 'Prehrať hneď',
 		otherVersion: 'Iná verzia',
+		imageSubtitles: 'Obrázkové titulky, tento televízor ich nevie zobraziť',
 		externalSubtitles: 'Externý súbor',
 		endedEarly: 'Stream skončil pred koncom titulu.'
 	},

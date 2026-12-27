@@ -13,6 +13,8 @@
 		value: T;
 		label: string;
 		hint?: string | null;
+		/** Listed only to explain why it cannot be chosen (OK on it is ignored). */
+		disabled?: boolean;
 	}
 
 	interface Props {
@@ -40,10 +42,10 @@
 		{#each options as option, i (i)}
 			{@const active = menu ? false : multiple ? multiple(option.value) : option.value === selected}
 			<button
-				class={['option', { active, busy: busy !== null && option.value === busy }]}
+				class={['option', { active, busy: option.disabled || (busy !== null && option.value === busy) }]}
 				data-scroll-anchor
 				onclick={() => {
-					if (busy !== null) return;
+					if (busy !== null || option.disabled) return;
 					onselect(option.value);
 					if (!multiple && !menu) onclose();
 				}}

@@ -46,6 +46,8 @@
 
 	let audioOptions = $derived(plan.audio_options.filter((o) => o.playable !== 'no'));
 	let subtitleOptions = $derived(plan.subtitles.filter((s) => s.available));
+	/** Picture subtitles (Blu-ray) the TV cannot draw: listed with the reason instead of missing without a word. */
+	let pictureSubtitles = $derived(plan.subtitles.filter((s) => !s.available && s.reason?.startsWith('image_subtitle')));
 	/** More files of the title: the version can be changed (also when this one cannot play). */
 	let versions = $derived(item.versions.filter((v) => v.status === 'ok'));
 	let currentVersion = $derived(item.versions.find((v) => v.id === plan.media_file_id));
@@ -324,7 +326,7 @@
 						{#if versions.length > 1}
 							<Button onclick={() => (panel = 'version')}><Layers />{currentVersion ? versionName(currentVersion) : t('player.version')}</Button>
 						{/if}
-						{#if subtitleOptions.length > 0}
+						{#if subtitleOptions.length + pictureSubtitles.length > 0}
 							<Button onclick={() => (panel = 'subtitles')}><Captions />{playback.subtitle ? subtitleLabel(playback.subtitle) : t('player.subtitles')}</Button>
 						{/if}
 						{#if segment}
@@ -416,7 +418,8 @@
 		title={t('player.subtitles')}
 		options={[
 			{ value: null as string | null, label: t('player.subtitlesOff') },
-			...subtitleOptions.map((s) => ({ value: s.id as string | null, label: subtitleLabel(s), hint: isExternal(s) ? t('tv.player.externalSubtitles') : null }))
+			...subtitleOptions.map((s) => ({ value: s.id as string | null, label: subtitleLabel(s), hint: isExternal(s) ? t('tv.player.externalSubtitles') : null })),
+			...pictureSubtitles.map((s) => ({ value: s.id as string | null, label: subtitleLabel(s), hint: t('tv.player.imageSubtitles'), disabled: true }))
 		]}
 		selected={playback?.subtitle?.id ?? null}
 		onselect={chooseSubtitle}

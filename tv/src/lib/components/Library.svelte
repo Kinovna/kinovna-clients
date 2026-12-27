@@ -44,6 +44,8 @@
 	/** Years offered by the year filter: next year down to 1920. */
 	const LAST_YEAR = new Date().getFullYear() + 1;
 	const YEARS = Array.from({ length: LAST_YEAR - 1920 + 1 }, (_, i) => String(LAST_YEAR - i));
+	/** Typing in the search loads the results once it pauses for this long (as in the other apps, #77). */
+	const SEARCH_DELAY_MS = 500;
 	/** Row "clear filters" of the filters panel. */
 	const CLEAR = 'clear';
 
@@ -100,32 +102,40 @@
 		return options.find((o) => o.value === value)?.label ?? value ?? options[0].label;
 	}
 
+	/** Only the last request counts: an answer to a shorter text may come after the one to a longer text. */
+	let request = 0;
+
 	async function reload() {
+		const mine = ++request;
 		loading = true;
 		error = null;
 		try {
 			const page = await loadItems(query);
+			if (mine !== request) return;
 			items = page.items;
 			cursor = page.next_cursor ?? null;
 			document.querySelector('main')?.scrollTo({ top: 0 });
 		} catch (e) {
-			error = errorMessage(e);
+			if (mine === request) error = errorMessage(e);
 		} finally {
-			loading = false;
+			if (mine === request) loading = false;
 		}
 	}
 
 	async function more() {
 		if (loading || !cursor) return;
+		const mine = request;
 		loading = true;
 		try {
 			const page = await loadItems(query, cursor);
+			// meanwhile another search or filter: these titles do not belong to it
+			if (mine !== request) return;
 			items = [...items, ...page.items];
 			cursor = page.next_cursor ?? null;
 		} catch (e) {
-			error = errorMessage(e);
+			if (mine === request) error = errorMessage(e);
 		} finally {
-			loading = false;
+			if (mine === request) loading = false;
 		}
 	}
 
@@ -155,10 +165,20 @@
 		void reload();
 	}
 
+	/** Loads the results of the typed text (nothing when they are already shown). */
 	function submitSearch() {
-		query = { ...query, q: search.trim() || undefined };
+		const q = search.trim() || undefined;
+		if (q === query.q) return;
+		query = { ...query, q };
 		void reload();
 	}
+
+	/** Search while typing; Done on the keyboard searches right away. */
+	$effect(() => {
+		void search;
+		const timer = setTimeout(submitSearch, SEARCH_DELAY_MS);
+		return () => clearTimeout(timer);
+	});
 
 	async function openFilters() {
 		panel = 'filters';
