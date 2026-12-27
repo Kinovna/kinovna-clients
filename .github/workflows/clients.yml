@@ -216,7 +216,8 @@ jobs:
         if: runner.os != 'Windows'
         run: pnpm --filter desktop tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
       # the signed app must be able to load its own libmpv (library validation rejects it when the
-      # hardened runtime is on without an Apple certificate), checked on the copy inside the dmg
+      # hardened runtime is on without an Apple certificate), checked on the copy inside the dmg too.
+      # GitHub's runners load the library even then, users' Macs do not: hence the signature flags
       - name: Check bundled libmpv (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -225,7 +226,12 @@ jobs:
           mount="$RUNNER_TEMP/kinovna-dmg"
           hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$bundle"/dmg/*.dmg
           for candidate in "$app" "$mount/Kinovna.app"; do
-            codesign -dv "$candidate" 2>&1 | grep -E "flags|TeamIdentifier"
+            signature=$(codesign -dv "$candidate" 2>&1)
+            echo "$signature" | grep -E "flags|TeamIdentifier"
+            if grep -qE "flags=.*runtime" <<< "$signature" && grep -q "TeamIdentifier=not set" <<< "$signature"; then
+              echo "::error::$candidate has the hardened runtime without a Team ID, macOS would reject the bundled libmpv"
+              exit 1
+            fi
             exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$candidate/Contents/Info.plist")
             "$candidate/Contents/MacOS/$exe" --check-libmpv
           done
