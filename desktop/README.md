@@ -46,3 +46,7 @@ uses mpv installed in the system.
 The macOS app is only ad-hoc signed (no Apple notarization), so macOS reports a downloaded copy as
 "damaged". After copying it to Applications run
 `xattr -dr com.apple.quarantine /Applications/Kinovna.app` once.
+
+The hardened runtime stays off (`hardenedRuntime` in `tauri.conf.json`): with it, macOS only loads
+libraries with the same Team ID, and an ad-hoc signature has none, so the bundled libmpv would be
+rejected. CI verifies the signed app with `Kinovna --check-libmpv`.

@@ -66,6 +66,17 @@ fn debug_open(window: tauri::WebviewWindow) {
 }
 
 pub fn run() {
+    #[cfg(target_os = "macos")]
+    if std::env::args().any(|arg| arg == "--check-libmpv") {
+        match libmpv::check_bundled() {
+            Ok(()) => println!("libmpv OK"),
+            Err(e) => {
+                eprintln!("libmpv: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())

@@ -192,6 +192,28 @@ fn api(app: &AppHandle) -> Result<&'static Api, String> {
     .map_err(Clone::clone)
 }
 
+/// `Kinovna --check-libmpv`: loads the libmpv bundled in the .app and starts a player without output.
+/// The release build runs it on the signed bundle: whether macOS accepts the library depends on how
+/// both the app and the library are signed, which only shows up in the real process.
+pub fn check_bundled() -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let contents = exe.parent().and_then(|dir| dir.parent()).ok_or("not running from an .app bundle")?;
+    let api = Api::load(&contents.join("Resources/mpv/libmpv.2.dylib"))?;
+    // SAFETY: the handle comes from mpv_create, is used only here and is destroyed exactly once.
+    unsafe {
+        let handle = (api.create)();
+        if handle.is_null() {
+            return Err("mpv_create failed".into());
+        }
+        for (name, value) in [(c"vo", c"null"), (c"ao", c"null"), (c"config", c"no")] {
+            (api.set_option_string)(handle, name.as_ptr(), value.as_ptr());
+        }
+        let code = (api.initialize)(handle);
+        (api.terminate_destroy)(handle);
+        if code < 0 { Err(api.error(code)) } else { Ok(()) }
+    }
+}
+
 /// Pointer that may cross threads (AppKit and libmpv objects; who works with them and when is guarded by
 /// the comments at the usage sites).
 #[derive(Clone, Copy)]

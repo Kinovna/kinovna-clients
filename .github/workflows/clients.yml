@@ -215,6 +215,21 @@ jobs:
       - name: Build
         if: runner.os != 'Windows'
         run: pnpm --filter desktop tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+      # the signed app must be able to load its own libmpv (library validation rejects it when the
+      # hardened runtime is on without an Apple certificate), checked on the copy inside the dmg
+      - name: Check bundled libmpv (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          bundle=desktop/src-tauri/target/${{ matrix.target }}/release/bundle
+          app=$(ls -d "$bundle"/macos/*.app | head -n 1)
+          mount="$RUNNER_TEMP/kinovna-dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$bundle"/dmg/*.dmg
+          for candidate in "$app" "$mount/Kinovna.app"; do
+            codesign -dv "$candidate" 2>&1 | grep -E "flags|TeamIdentifier"
+            exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$candidate/Contents/Info.plist")
+            "$candidate/Contents/MacOS/$exe" --check-libmpv
+          done
+          hdiutil detach "$mount"
       - name: Build (Windows, Inno Setup)
         if: runner.os == 'Windows'
         run: pnpm --filter desktop tauri build --no-bundle && node desktop/scripts/build-installer.mjs --out "$GITHUB_WORKSPACE/inno"

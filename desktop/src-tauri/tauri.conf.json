@@ -36,7 +36,8 @@
 			"mpv-config/": "mpv-config/"
 		},
 		"macOS": {
-			"signingIdentity": "-"
+			"signingIdentity": "-",
+			"hardenedRuntime": false
 		},
 		"linux": {
 			"deb": {
