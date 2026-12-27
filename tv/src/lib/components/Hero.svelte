@@ -14,7 +14,7 @@
 		{#key item.id}
 			<div class="content">
 				<TitleLogo image={item.images.logo} {title} />
-				<ItemMeta {item} />
+				<ItemMeta {item} genres />
 				{#if item.overview}<p class="overview clamp" style:--lines={3}>{item.overview}</p>{/if}
 			</div>
 		{/key}

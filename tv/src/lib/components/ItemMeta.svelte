@@ -1,10 +1,10 @@
 <script lang="ts">
-	// One line of facts about a title: episode code, year, runtime, rating, age, kind.
+	// One line of facts about a title: episode code, year, runtime, rating, age, kind and (`genres`) genres.
 	import type { Item, Summary } from '../items.svelte';
 	import { episodeCode, formatRating, formatRuntime, t } from '@kinovna/core';
 	import { Star } from '@lucide/svelte';
 
-	let { item }: { item: Summary | Item } = $props();
+	let { item, genres = false }: { item: Summary | Item; genres?: boolean } = $props();
 
 	let runtime = $derived('runtime_minutes' in item && item.runtime_minutes ? formatRuntime(item.runtime_minutes) : null);
 	let age = $derived('age_rating' in item && item.age_rating != null ? t('item.ageBadge', { age: item.age_rating }) : null);
@@ -22,6 +22,7 @@
 	{#each facts as fact, i (i)}<span class="fact">{fact}</span>{/each}
 	{#if item.rating != null}<span class="fact rating"><Star />{formatRating(item.rating)}</span>{/if}
 	{#if age}<span class="fact age">{age}</span>{/if}
+	{#if genres && item.genres?.length}<span class="fact">{item.genres.slice(0, 3).join(' · ')}</span>{/if}
 </p>
 
 <style>

@@ -221,7 +221,9 @@ private fun HeroText(item: ItemSummaryDto?, modifier: Modifier) {
         val overview = item.overview?.takeIf { it.isNotBlank() }
         // with a description the title fits on a line so the hero does not cover the rows
         Text(text.title, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = if (overview != null) 1 else 2, overflow = TextOverflow.Ellipsis)
-        if (text.subtitle.isNotEmpty()) Text(text.subtitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // genres right here, so choosing a title does not need its detail (#76)
+        val facts = listOf(text.subtitle, item.genres.orEmpty().take(3).joinToString(", ")).filter { it.isNotEmpty() }.joinToString(" · ")
+        if (facts.isNotEmpty()) Text(facts, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (item.badges.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { item.badges.take(5).forEach { TvTag(it) } }
         if (overview != null) {
             // the hero height follows the screen: the description takes what is left (ellipsis on the last line that fits)
