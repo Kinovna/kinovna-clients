@@ -178,12 +178,13 @@ final class LibraryTests: XCTestCase {
     }
 
     func testQueryItems() {
-        let query = ItemQuery(kind: "movie", text: "a+b", sort: "added")
+        let query = ItemQuery(kind: "movie", text: "a+b", sort: "added", section: "s1")
         let items = query.queryItems(limit: 60, cursor: "c1")
         XCTAssertTrue(items.contains(URLQueryItem(name: "kind", value: "movie")))
         XCTAssertTrue(items.contains(URLQueryItem(name: "q", value: "a+b")))
         XCTAssertTrue(items.contains(URLQueryItem(name: "cursor", value: "c1")))
         XCTAssertFalse(items.contains { $0.name == "genre" })
+        XCTAssertTrue(items.contains(URLQueryItem(name: "section", value: "s1")))
 
         let filtered = ItemQuery(year: 1999, resolution: "2160p", hdr: "dv", audioLang: "cze", subtitleLang: "eng")
             .queryItems(limit: 60, cursor: nil)

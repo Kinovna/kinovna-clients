@@ -292,11 +292,14 @@ public struct ItemQuery: Sendable, Hashable {
     public var audioLang: String?
     /// ISO 639-2/B (`cze`) or 639-1 (`cs`)
     public var subtitleLang: String?
+    /// Library section (its folders only); `nil` = the main library
+    public var section: String?
 
     public init(
         kind: String? = nil, text: String? = nil, genre: String? = nil, person: String? = nil,
         sort: String? = nil, order: String? = nil, year: Int? = nil, resolution: String? = nil,
-        hdr: String? = nil, audioLang: String? = nil, subtitleLang: String? = nil
+        hdr: String? = nil, audioLang: String? = nil, subtitleLang: String? = nil,
+        section: String? = nil
     ) {
         self.kind = kind
         self.text = text
@@ -309,6 +312,7 @@ public struct ItemQuery: Sendable, Hashable {
         self.hdr = hdr
         self.audioLang = audioLang
         self.subtitleLang = subtitleLang
+        self.section = section
     }
 
     func queryItems(limit: Int, cursor: String?) -> [URLQueryItem] {
@@ -317,7 +321,7 @@ public struct ItemQuery: Sendable, Hashable {
             ("kind", kind), ("q", text), ("genre", genre), ("person", person),
             ("year", year.map { String($0) }), ("resolution", resolution), ("hdr", hdr),
             ("audio_lang", audioLang), ("subtitle_lang", subtitleLang),
-            ("sort", sort), ("order", order), ("cursor", cursor),
+            ("sort", sort), ("order", order), ("section", section), ("cursor", cursor),
         ]
         for (name, value) in pairs {
             if let value, !value.isEmpty { items.append(URLQueryItem(name: name, value: value)) }
@@ -330,6 +334,12 @@ public struct Genre: Decodable, Sendable, Hashable, Identifiable {
     public let name: String
     public let count: Int
     public var id: String { name }
+}
+
+/// Named set of folders with its own entry in the library (`GET /sections`).
+public struct LibrarySection: Decodable, Sendable, Hashable, Identifiable {
+    public let id: String
+    public let name: String
 }
 
 public struct CastMember: Decodable, Sendable, Hashable {

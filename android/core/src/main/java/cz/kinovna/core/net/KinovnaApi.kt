@@ -8,6 +8,7 @@ import cz.kinovna.api.endpoints.ListsApi
 import cz.kinovna.api.endpoints.MeApi
 import cz.kinovna.api.endpoints.PeopleApi
 import cz.kinovna.api.endpoints.PlaybackApi
+import cz.kinovna.api.endpoints.SectionsApi
 import cz.kinovna.api.endpoints.ProfilesApi
 import cz.kinovna.api.endpoints.SetupApi
 import cz.kinovna.api.endpoints.SubtitlesApi
@@ -32,6 +33,7 @@ class KinovnaApi(retrofit: Retrofit) {
     val setup: SetupApi by lazy { retrofit.create(SetupApi::class.java) }
     val system: SystemApi by lazy { retrofit.create(SystemApi::class.java) }
     val library: LibraryApi by lazy { retrofit.create(LibraryApi::class.java) }
+    val sections: SectionsApi by lazy { retrofit.create(SectionsApi::class.java) }
     val watch: WatchApi by lazy { retrofit.create(WatchApi::class.java) }
     val lists: ListsApi by lazy { retrofit.create(ListsApi::class.java) }
     val playback: PlaybackApi by lazy { retrofit.create(PlaybackApi::class.java) }

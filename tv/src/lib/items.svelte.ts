@@ -61,6 +61,8 @@ export interface LibraryQuery {
 	audio_lang?: string;
 	subtitle_lang?: string;
 	year?: number;
+	/** Library section. */
+	section?: string;
 }
 
 /** Sort chosen last on Movies, Series or Library (kept after the app is closed). */
@@ -94,6 +96,7 @@ export async function loadItems(query: LibraryQuery, cursor?: string | null): Pr
 		app.session.client.GET('/api/v1/items', {
 			params: {
 				query: {
+					section: query.section,
 					kind: query.kind,
 					q: query.q || undefined,
 					sort: query.sort,

@@ -16,6 +16,8 @@
 
 	interface Props {
 		kind?: 'movie' | 'series';
+		/** Library section. */
+		section?: string;
 		/** Initial sort. */
 		sort?: string;
 		/** Initial direction (default: the sort's default). */
@@ -24,7 +26,7 @@
 		first: Schemas['ItemPage'];
 	}
 
-	let { kind, sort = 'title', descending, title, first }: Props = $props();
+	let { kind, section, sort = 'title', descending, title, first }: Props = $props();
 
 	type FilterKey = 'genre' | 'resolution' | 'hdr' | 'audio_lang' | 'subtitle_lang' | 'year';
 	interface Choice {
@@ -51,7 +53,7 @@
 
 	// the route mounts its own instance: the loader's first page is taken once, later refreshes
 	// (server events) must not reset the user's filters
-	let query = $state<LibraryQuery>(untrack(() => ({ kind, sort, descending: descending ?? defaultDescending(sort) })));
+	let query = $state<LibraryQuery>(untrack(() => ({ kind, section, sort, descending: descending ?? defaultDescending(sort) })));
 	let items = $state.raw<Summary[]>(untrack(() => first.items));
 	let cursor = $state<string | null>(untrack(() => first.next_cursor ?? null));
 	let loading = $state(false);
@@ -183,7 +185,7 @@
 	async function openFilters() {
 		panel = 'filters';
 		try {
-			genres = await unwrap(app.session.client.GET('/api/v1/genres', { params: { query: { kind } } }));
+			genres = await unwrap(app.session.client.GET('/api/v1/genres', { params: { query: { kind, section: query.section } } }));
 		} catch (e) {
 			error = errorMessage(e);
 		}

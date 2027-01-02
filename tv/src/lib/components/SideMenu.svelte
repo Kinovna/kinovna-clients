@@ -2,7 +2,7 @@
 	export interface MenuEntry {
 		path: string;
 		label: string;
-		icon: typeof import('@lucide/svelte').House;
+		icon: import('svelte').Component<{ size?: number }>;
 		/** Shown instead of the icon (the profile entry: the current profile's avatar). */
 		avatar?: { id: string; name: string; avatar_color?: string | null; avatar_url?: string | null } | null;
 	}

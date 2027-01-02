@@ -58,6 +58,25 @@ class HomeViewModel @Inject constructor(
     }
 }
 
+/** Library sections of the signed-in user (TV menu, phone library chips). */
+@HiltViewModel
+class SectionsViewModel @Inject constructor(
+    private val library: LibraryRepository,
+    changes: ContentChanges,
+) : ViewModel() {
+    private val _sections = MutableStateFlow<List<cz.kinovna.api.model.SectionDto>>(emptyList())
+    val sections: StateFlow<List<cz.kinovna.api.model.SectionDto>> = _sections.asStateFlow()
+
+    init {
+        viewModelScope.launch { changes.changes.collect { if (it is ContentChange.All) refresh() } }
+    }
+
+    /** A server without sections (older version) keeps the list empty. */
+    fun refresh() {
+        viewModelScope.launch { _sections.value = runCatching { library.sections() }.getOrDefault(emptyList()) }
+    }
+}
+
 /** Paged library result. */
 data class LibraryPage(
     val items: List<ItemSummaryDto> = emptyList(),
@@ -82,7 +101,10 @@ class LibraryViewModel @Inject constructor(
     /** Default sort from the route (e.g. "Show all" on Recently added = from the most recently added). */
     private val initialSort: String? = savedState.get<String>(ARG_SORT)?.takeIf { it.isNotBlank() }
 
-    private val _filter = MutableStateFlow(LibraryFilter(kind = fixedKind, sort = initialSort))
+    /** Section given by the TV menu item; `null` = the main library. */
+    val fixedSection: String? = savedState.get<String>(ARG_SECTION)?.takeIf { it.isNotBlank() }
+
+    private val _filter = MutableStateFlow(LibraryFilter(kind = fixedKind, sort = initialSort, section = fixedSection))
     val filter: StateFlow<LibraryFilter> = _filter.asStateFlow()
 
     private val _state = MutableStateFlow<Load<LibraryPage>>(Load.Loading)
@@ -111,8 +133,8 @@ class LibraryViewModel @Inject constructor(
 
     private fun watch(changes: ContentChanges) {
         viewModelScope.launch {
-            _filter.map { it.kind }.distinctUntilChanged().collect { kind ->
-                _genres.value = runCatching { library.genres(kind) }.getOrDefault(emptyList())
+            _filter.map { it.kind to it.section }.distinctUntilChanged().collect { (kind, section) ->
+                _genres.value = runCatching { library.genres(kind, section) }.getOrDefault(emptyList())
             }
         }
         // Search is triggered with a delay, other filters immediately.
@@ -136,7 +158,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun reset() {
-        _filter.update { LibraryFilter(kind = it.kind, query = it.query) }
+        _filter.update { LibraryFilter(kind = it.kind, query = it.query, section = it.section) }
         rememberSort(_filter.value)
     }
 
@@ -175,6 +197,14 @@ class LibraryViewModel @Inject constructor(
 
         /** Navigation argument: default sort (`added`, `year`…). */
         const val ARG_SORT = "sort"
+
+        /** Navigation argument: library section. */
+        const val ARG_SECTION = "section"
+
+        /** Library of one section (TV menu). */
+        const val SECTION_ROUTE = "section/{$ARG_SECTION}"
+
+        fun sectionRoute(id: String) = "section/$id"
 
         /** Library opened by the "Show all" link from the home page (kind and sort from the link). */
         const val BROWSE_ROUTE = "browse?$ARG_KIND={$ARG_KIND}&$ARG_SORT={$ARG_SORT}"

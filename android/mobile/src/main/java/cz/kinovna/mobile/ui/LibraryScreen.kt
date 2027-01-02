@@ -58,6 +58,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.horizontalScroll
 import cz.kinovna.core.R
 import cz.kinovna.core.content.ItemFormat
 import cz.kinovna.core.content.LibraryFilter
@@ -70,11 +71,14 @@ fun LibraryScreen(
     snackbar: SnackbarHostState,
     onBack: (() -> Unit)? = null,
     viewModel: LibraryViewModel = hiltViewModel(),
+    sectionsModel: cz.kinovna.core.ui.SectionsViewModel = hiltViewModel(),
 ) {
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val genres by viewModel.genres.collectAsStateWithLifecycle()
+    val sections by sectionsModel.sections.collectAsStateWithLifecycle()
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { sectionsModel.refresh() }
     MessagesEffect(viewModel.messages, snackbar)
 
     Column(Modifier.fillMaxSize()) {
@@ -110,7 +114,12 @@ fun LibraryScreen(
             }
         }
         // Movies / Series from the menu have a fixed kind, the switch exists only in the whole library.
-        if (viewModel.fixedKind == null) KindSelector(filter.kind) { viewModel.setFilter(filter.copy(kind = it)) }
+        if (viewModel.fixedKind == null) {
+            KindSelector(filter.kind) { viewModel.setFilter(filter.copy(kind = it)) }
+            if (onBack == null && sections.isNotEmpty()) {
+                SectionChips(sections, filter.section) { viewModel.setFilter(filter.copy(section = it)) }
+            }
+        }
 
         LoadContent(state, onRetry = { viewModel.reload() }) { page ->
             if (page.items.isEmpty()) {
@@ -176,6 +185,26 @@ private fun KindSelector(kind: String?, onSelect: (String?) -> Unit) {
                 onClick = { onSelect(value) },
                 shape = SegmentedButtonDefaults.itemShape(index, LibraryFilter.KINDS.size),
             ) { Text(stringResource(labels.getValue(value))) }
+        }
+    }
+}
+
+/** One section at a time; tapping the selected one returns to the whole library. */
+@Composable
+private fun SectionChips(sections: List<cz.kinovna.api.model.SectionDto>, selected: String?, onSelect: (String?) -> Unit) {
+    Row(
+        Modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        sections.forEach { section ->
+            val id = section.id.toString()
+            FilterChip(
+                selected = selected == id,
+                onClick = { onSelect(id.takeIf { it != selected }) },
+                label = { Text(section.name) },
+            )
         }
     }
 }

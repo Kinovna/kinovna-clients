@@ -33,6 +33,8 @@ data class LibraryFilter(
     val subtitleLanguage: String? = null,
     /** Sort direction `asc` / `desc`; `null` = the default direction of the given sort (title A–Z, others descending). */
     val order: String? = null,
+    /** Library section (its folders only); `null` = the main library. */
+    val section: String? = null,
 ) {
     /** The actual direction (even if it is the default). */
     val effectiveOrder: String get() = order ?: defaultOrder(sort)
@@ -113,13 +115,17 @@ class LibraryRepository @Inject constructor(
             order = filter.order,
             limit = limit,
             cursor = cursor,
+            section = filter.section?.let(UUID::fromString),
         ).bodyOrThrow()
     }
 
     /** Genres for the filter (in the user's language, only titles the role can see). `kind` = movie/series/null. */
-    suspend fun genres(kind: String?): List<cz.kinovna.api.model.GenreDto> = apiCall {
-        api.library.genres(kind).bodyOrThrow()
+    suspend fun genres(kind: String?, section: String? = null): List<cz.kinovna.api.model.GenreDto> = apiCall {
+        api.library.genres(kind = kind, section = section?.let(UUID::fromString)).bodyOrThrow()
     }
+
+    /** Library sections the user can see. */
+    suspend fun sections(): List<cz.kinovna.api.model.SectionDto> = apiCall { api.sections.listSections().bodyOrThrow() }
 
     suspend fun detail(id: String): ItemDto = apiCall { api.library.detail(UUID.fromString(id)).bodyOrThrow() }
 

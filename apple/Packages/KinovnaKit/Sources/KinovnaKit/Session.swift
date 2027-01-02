@@ -203,8 +203,14 @@ public final class Session {
         try await call("GET", "/api/v1/items/\(id)")
     }
 
-    public func genres(kind: String? = nil) async throws -> [Genre] {
-        try await call("GET", path("/api/v1/genres", kind.map { [URLQueryItem(name: "kind", value: $0)] } ?? []))
+    public func genres(kind: String? = nil, section: String? = nil) async throws -> [Genre] {
+        let items = [("kind", kind), ("section", section)].compactMap { name, value in value.map { URLQueryItem(name: name, value: $0) } }
+        return try await call("GET", path("/api/v1/genres", items))
+    }
+
+    /// Library sections the user can see.
+    public func sections() async throws -> [LibrarySection] {
+        try await call("GET", "/api/v1/sections")
     }
 
     public func person(_ id: String) async throws -> Person {

@@ -61,6 +61,16 @@ import androidx.tv.material3.NavigationDrawerItem
 import androidx.tv.material3.NavigationDrawerItemDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.TheaterComedy
+import cz.kinovna.core.ui.LibraryViewModel
+import cz.kinovna.core.ui.SectionsViewModel
 import cz.kinovna.core.R
 import cz.kinovna.core.session.SessionState
 import cz.kinovna.core.ui.DetailViewModel
@@ -79,6 +89,30 @@ private enum class TvSection(val route: String, val icon: ImageVector, val label
     Lists("lists", Icons.AutoMirrored.Rounded.List, R.string.nav_lists),
     Profile("profile", Icons.Rounded.Person, R.string.nav_profile),
 }
+
+/** Side menu item: a fixed screen, or a library section from the server (placed after Series). */
+private data class MenuItem(val route: String, val icon: ImageVector, val label: String)
+
+private fun sectionIcon(name: String): ImageVector = when (name) {
+    "music" -> Icons.Rounded.MusicNote
+    "film" -> Icons.Rounded.Movie
+    "tv" -> Icons.Rounded.Tv
+    "baby" -> Icons.Rounded.ChildCare
+    "mic" -> Icons.Rounded.Mic
+    "drama" -> Icons.Rounded.TheaterComedy
+    "book-open" -> Icons.AutoMirrored.Rounded.MenuBook
+    "sparkles" -> Icons.Rounded.AutoAwesome
+    "heart" -> Icons.Rounded.Favorite
+    else -> Icons.Rounded.Folder
+}
+
+/** The menu route of a history entry (all sections share one destination). */
+private val androidx.navigation.NavBackStackEntry.menuRoute: String?
+    get() = if (destination.route == LibraryViewModel.SECTION_ROUTE) {
+        arguments?.getString(LibraryViewModel.ARG_SECTION)?.let(LibraryViewModel::sectionRoute)
+    } else {
+        destination.route
+    }
 
 private const val ROUTE_ITEM = "item/{${DetailViewModel.ARG_ID}}"
 
@@ -101,7 +135,10 @@ private const val ROUTE_PROFILES = "profiles"
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 /** Logged-in TV: side navigation (expands on focus) and content. Back works through navigation. */
 @Composable
-fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
+fun TvMain(state: SessionState.SignedIn, session: SessionViewModel, sectionsModel: SectionsViewModel = androidx.hilt.navigation.compose.hiltViewModel()) {
+    val sections by sectionsModel.sections.collectAsState()
+    // another profile can see other sections
+    LaunchedEffect(state.me.user.id) { sectionsModel.refresh() }
     // After pairing an account with multiple profiles first "Who's watching?".
     val pickProfile by session.pickProfile.collectAsState()
     if (pickProfile) {
@@ -124,14 +161,20 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
         }
     }
     val backStack by nav.currentBackStackEntryAsState()
-    val route = backStack?.destination?.route
+    val route = backStack?.menuRoute
     val openItem: (String) -> Unit = { nav.navigate("item/$it") }
-    val requesters = remember { TvSection.entries.associateWith { FocusRequester() } }
+    val fixed = TvSection.entries.map { MenuItem(it.route, it.icon, stringResource(it.label)) }
+    val afterSeries = TvSection.Series.ordinal + 1
+    val items = fixed.take(afterSeries) +
+        sections.map { MenuItem(LibraryViewModel.sectionRoute(it.id.toString()), sectionIcon(it.icon), it.name) } +
+        fixed.drop(afterSeries)
+    val focusRequesters = remember { mutableMapOf<String, FocusRequester>() }
+    val requester: (String) -> FocusRequester = { focusRequesters.getOrPut(it) { FocusRequester() } }
     // The section the user is in: even on a detail, person or list the one they came from stays highlighted
     // in the menu (the last main screen in the navigation history).
     val stack by nav.currentBackStack.collectAsState()
-    val selected = stack.asReversed().firstNotNullOfOrNull { entry -> TvSection.entries.firstOrNull { it.route == entry.destination.route } }
-        ?: TvSection.Home
+    val selected = stack.asReversed().firstNotNullOfOrNull { entry -> entry.menuRoute?.takeIf { r -> items.any { it.route == r } } }
+        ?: TvSection.Home.route
     // Full-screen player: without the side menu and padding.
     val fullscreen = route == PlayerViewModel.ROUTE || route == ROUTE_PROFILES
 
@@ -143,8 +186,8 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
     // - in the content of a main screen (Home, Library…) it opens the menu,
     // - in the menu it closes it (focus back to the content),
     // - in the menu on Home it asks whether to close the app.
-    val atRoot = route in TvSection.entries.map { it.route }
-    val exitFromMenu = drawerFocused && atRoot && selected == TvSection.Home
+    val atRoot = items.any { it.route == route }
+    val exitFromMenu = drawerFocused && atRoot && selected == TvSection.Home.route
     // Into the content (from the menu): right arrow, Back and section selection. The expanded menu covers the left edge
     // of the content and a search to the right then finds no target (Profile), hence a fallback via the content group
     // (returns focus to the last element).
@@ -159,7 +202,7 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
     var confirmExit by remember { mutableStateOf(false) }
     BackHandler(enabled = exitFromMenu) { confirmExit = true }
     val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
-    BackHandler(enabled = atRoot && !drawerFocused) { requesters.getValue(selected).requestFocus() }
+    BackHandler(enabled = atRoot && !drawerFocused) { requester(selected).requestFocus() }
     // Section selection (OK) closes the menu: after the new screen renders, focus moves to the content.
     // Without this focus stays in the menu and it stays expanded over the content.
     var focusContent by remember { mutableIntStateOf(0) }
@@ -185,7 +228,7 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                         // Entering the menu (left arrow) always to the selected section.
                         .focusProperties {
                             @Suppress("DEPRECATION")
-                            enter = { requesters.getValue(selected) }
+                            enter = { requester(selected) }
                         }
                         .focusGroup()
                         .onFocusChanged { drawerFocused = it.hasFocus }
@@ -197,9 +240,9 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                         .selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
                 ) {
-                    TvSection.entries.forEach { section ->
+                    items.forEach { section ->
                         NavigationDrawerItem(
-                            selected = section == selected,
+                            selected = section.route == selected,
                             onClick = {
                                 if (section.route == route) {
                                     backToContent()
@@ -208,8 +251,8 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                                 // Home and the section the user is already in (on a detail, person…) go back to the
                                 // section's main screen. Navigating with restoreState would bring the detail back:
                                 // popUpTo(start) { saveState } stores the popped screens under Home itself (#57).
-                                val toRoot = when (section) {
-                                    TvSection.Home -> {
+                                val toRoot = when (section.route) {
+                                    TvSection.Home.route -> {
                                         nav.toHome()
                                         true
                                     }
@@ -220,13 +263,14 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                                     nav.navigate(section.route) {
                                         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                                         launchSingleTop = true
-                                        restoreState = true
+                                        // sections share a destination: restoring would bring back another one
+                                        restoreState = !section.route.startsWith("section/")
                                     }
                                 }
                                 focusContent++
                             },
                             leadingContent = { Icon(section.icon, null) },
-                            modifier = Modifier.focusRequester(requesters.getValue(section)),
+                            modifier = Modifier.focusRequester(requester(section.route)),
                             colors = NavigationDrawerItemDefaults.colors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
                                 selectedContentColor = MaterialTheme.colorScheme.primary,
@@ -235,7 +279,7 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                                 focusedSelectedContainerColor = MaterialTheme.colorScheme.primary,
                                 focusedSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
-                        ) { Text(stringResource(section.label)) }
+                        ) { Text(section.label) }
                     }
                 }
             },
@@ -253,7 +297,7 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                     // Android: focus disappeared outside Compose and the menu did not open.
                     .onKeyEvent { event ->
                         if (fullscreen || event.type != KeyEventType.KeyDown || event.key != Key.DirectionLeft) return@onKeyEvent false
-                        if (!focusManager.moveFocus(FocusDirection.Left)) requesters.getValue(selected).requestFocus()
+                        if (!focusManager.moveFocus(FocusDirection.Left)) requester(selected).requestFocus()
                         true
                     },
             ) {
@@ -264,6 +308,7 @@ fun TvMain(state: SessionState.SignedIn, session: SessionViewModel) {
                     TvLibraryScreen(openItem)
                 }
                 composable(TvSection.Library.route) { TvLibraryScreen(openItem) }
+                composable(LibraryViewModel.SECTION_ROUTE) { TvLibraryScreen(openItem) }
                 // Movies and Series: the library with a fixed kind.
                 composable(TvSection.Movies.route, arguments = listOf(cz.kinovna.core.ui.LibraryViewModel.kindArgument(cz.kinovna.core.content.ItemFormat.KIND_MOVIE))) {
                     TvLibraryScreen(openItem)

@@ -2,10 +2,12 @@
 	// Signed-in part: side menu + content. Back in a section's content opens the menu, Back in
 	// the menu goes Home (and on Home leaves the app); right from the menu returns to the content
 	// where the user was. Server events refresh the screens (bursts merged into one refresh).
-	import { app, route, routePath } from '#lib/app.svelte.ts';
+	import { app, route, routePath, routeQuery } from '#lib/app.svelte.ts';
 	import SideMenu, { type MenuEntry } from '#lib/components/SideMenu.svelte';
+	import { sections } from '#lib/sections.svelte.ts';
 	import { candidates, clearFocus, current, focus, focusFirst, focusIn, onBack, onKey } from '#lib/focus/engine.ts';
 	import { t } from '@kinovna/core';
+	import { sectionIcon } from '@kinovna/ui/icons';
 	import { Film, House, LibraryBig, ListVideo, Tv, UserRound } from '@lucide/svelte';
 	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
@@ -18,6 +20,7 @@
 		{ path: '/', label: t('nav.home'), icon: House },
 		{ path: '/movies', label: t('nav.movies'), icon: Film },
 		{ path: '/series', label: t('nav.series'), icon: Tv },
+		...sections.list.map((s) => ({ path: `/library?section=${s.id}`, label: s.name, icon: sectionIcon(s.icon) })),
 		{ path: '/library', label: t('nav.library'), icon: LibraryBig },
 		{ path: '/lists', label: t('nav.lists'), icon: ListVideo },
 		{ path: '/profile', label: user?.display_name ?? t('nav.profile'), icon: UserRound, avatar: user && { id: user.id, name: user.display_name, avatar_color: user.avatar_color, avatar_url: user.avatar_url } }
@@ -25,10 +28,15 @@
 	const SECTIONS = ['/', '/movies', '/series', '/library', '/lists', '/profile'];
 
 	let path = $derived(routePath(page.url));
+	/** Menu path of the current screen: a section differs from the library only by its query. */
+	let here = $derived.by(() => {
+		const id = path === '/library' ? routeQuery(page.url).get('section') : null;
+		return id ? `/library?section=${id}` : path;
+	});
 	/** Highlighted section: the current one, or the one a detail page was opened from. */
 	let lastSection = '/';
 	let section = $derived.by(() => {
-		if (SECTIONS.includes(path)) lastSection = path;
+		if (SECTIONS.includes(path)) lastSection = here;
 		return lastSection;
 	});
 
@@ -46,7 +54,7 @@
 	}
 
 	function select(entry: MenuEntry) {
-		if (entry.path === path) {
+		if (entry.path === here) {
 			focusContent();
 			return;
 		}
@@ -102,11 +110,14 @@
 
 	/** Live refresh from server events while signed in. */
 	function wireEvents() {
+		void sections.refresh();
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const off = app.session.events.on(null, () => {
 			clearTimeout(timer);
 			timer = setTimeout(() => {
-				if (document.visibilityState === 'visible') void refreshAll();
+				if (document.visibilityState !== 'visible') return;
+				void sections.refresh();
+				void refreshAll();
 			}, 1000);
 		});
 		return () => {

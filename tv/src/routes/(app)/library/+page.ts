@@ -11,6 +11,7 @@ export const load: PageLoad = async ({ url }) => {
 	const kind = KINDS.find((k) => k === q.get('kind'));
 	// a sort in the URL (home "Show all") in its default direction, otherwise the remembered one
 	const linked = LIBRARY_SORTS.find((s) => s === q.get('sort'));
+	const section = q.get('section') ?? undefined;
 	const { sort, descending } = linked ? { sort: linked, descending: defaultDescending(linked) } : savedSort();
-	return { kind, sort, descending, first: await loadItems({ kind, sort, descending }) };
+	return { kind, section, sort, descending, first: await loadItems({ kind, section, sort, descending }) };
 };

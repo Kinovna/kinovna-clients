@@ -1,7 +1,7 @@
 import KinovnaKit
 import SwiftUI
 
-/// Library: movies or series, sorting (including direction), genre and technical filters
+/// Library: movies, series or a section, sorting (including direction), genre and technical filters
 /// (resolution, HDR, audio and subtitle language) in a single Filters menu.
 struct LibraryView: View {
     @Environment(Session.self) private var session
@@ -11,6 +11,7 @@ struct LibraryView: View {
     @AppStorage("library.order") private var order = ""
     @State private var genre: String?
     @State private var genres: [Genre] = []
+    @State private var sections: [LibrarySection] = []
     @State private var resolution: String?
     @State private var hdr: String?
     @State private var audioLang: String?
@@ -21,6 +22,9 @@ struct LibraryView: View {
             Picker("Type", selection: $kind) {
                 Text("Movies").tag("movie")
                 Text("Series").tag("series")
+                ForEach(sections) { section in
+                    Text(verbatim: section.name).tag(Self.sectionPrefix + section.id)
+                }
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, Metrics.padding)
@@ -40,16 +44,32 @@ struct LibraryView: View {
         }
         #endif
         .onChange(of: sort) { order = "" }
+        .task(id: session.revision) {
+            // a server without sections keeps the list empty; a removed section falls back to movies
+            guard let loaded = try? await session.sections() else { return }
+            sections = loaded
+            if let sectionId, !loaded.contains(where: { $0.id == sectionId }) { kind = "movie" }
+        }
         .task(id: kind) {
-            genres = (try? await session.genres(kind: kind)) ?? []
+            genres = (try? await session.genres(kind: typeKind, section: sectionId)) ?? []
             if let genre, !genres.contains(where: { $0.name == genre }) { self.genre = nil }
         }
     }
 
+    private static let sectionPrefix = "section:"
+
+    /// The picker holds either a title type or a section.
+    private var sectionId: String? {
+        kind.hasPrefix(Self.sectionPrefix) ? String(kind.dropFirst(Self.sectionPrefix.count)) : nil
+    }
+
+    private var typeKind: String? { sectionId == nil ? kind : nil }
+
     private var query: ItemQuery {
         ItemQuery(
-            kind: kind, genre: genre, sort: sort, order: order.isEmpty ? nil : order,
-            resolution: resolution, hdr: hdr, audioLang: audioLang, subtitleLang: subtitleLang
+            kind: typeKind, genre: genre, sort: sort, order: order.isEmpty ? nil : order,
+            resolution: resolution, hdr: hdr, audioLang: audioLang, subtitleLang: subtitleLang,
+            section: sectionId
         )
     }
 

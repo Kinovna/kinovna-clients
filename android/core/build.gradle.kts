@@ -138,7 +138,7 @@ val generateApi = tasks.register<GenerateTask>("generateKinovnaApi") {
     )
     globalProperties.set(
         mapOf(
-            "apis" to "Auth,Me,Setup,System,Library,Watch,Lists,Playback,Events,Subtitles,People,Clients,Profiles",
+            "apis" to "Auth,Me,Setup,System,Library,Sections,Watch,Lists,Playback,Events,Subtitles,People,Clients,Profiles",
             "models" to "",
             "supportingFiles" to "",
             "apiDocs" to "false",
